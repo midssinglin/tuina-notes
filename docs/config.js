@@ -11,7 +11,7 @@ window.TN_FB = {
   // 網站擁有者：Firebase Authentication 的使用者 UID（firestore.rules 也要填同一個）
   ownerUid: 'bEQ8JvmPHEORpIoOFEoh46V4E473',
   // Gemini 模型（依序嘗試，前一個不存在就換下一個）
-  models: ['gemini-3.8-flash', 'gemini-2.5-flash'],
+  models: ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'],
   // App Check（Firebase AI Logic 2026-11-02 起必須）：reCAPTCHA Enterprise 網站金鑰（公開識別碼）；用 v3 金鑰時把 recaptchaType 改成 'v3'
   recaptchaKey: '6Lf8GQQuAAAAABuLqbuJlRwyAtqlRSggDlGfUWae',
   recaptchaType: 'enterprise',
