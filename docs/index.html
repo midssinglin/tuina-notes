@@ -769,6 +769,7 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .kb-fig text.fl { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
 .kb-fig text.fl:hover, .kb-fig text.fl:focus { fill: var(--jade); outline: none; }
 .fig-th text.fl { text-decoration: none; }
+.prac-fig.notitle .pj-info { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -4272,6 +4273,12 @@ window.MER_NOTES = {
       const a = hit(IDX.lab); const b = hit(IDX.cap).filter((x) => !a.includes(x)); return a.concat(b).slice(0, max || 8); }; })();
   const figIdsIn = (...mds) => { const out = []; mds.forEach((md) => String(md || '').replace(/\[\[fig:([\w-]+)\]\]/g, (m, id) => { out.push(id); return m; })); return out; };
   const FIGLINK = {};
+  // 3D 投影示意圖共用的人體與骨骼底圖（每個視角一份），整頁只放一次，各圖用 <use> 引用
+  function ensureFigSym() {
+    if (!window.KB_FIGSYM || document.getElementById('tn-figsym')) return;
+    const box = document.createElement('div'); box.id = 'tn-figsym'; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    box.innerHTML = '<svg class="kb-fig" xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>' + window.KB_FIGSYM + '</defs></svg>'; document.body.appendChild(box);
+  }
   function figLinked(id) {
     if (FIGLINK[id]) return FIGLINK[id]; const F = (window.KB_FIGS || {})[id]; if (!F) return '';
     const M = FIGNAME(); let first = true;
@@ -4304,7 +4311,7 @@ window.MER_NOTES = {
       root.ap(h('div', { class: 'sec-h' }, h('h2', null, '知識庫'), h('span', { class: 'muted small', id: 'kb-count' })));
       const search = h('input', { class: 'kb-search', id: 'kb-q', placeholder: '搜尋知識點、肌肉、穴位、經筋、逐字稿…（例如：薦椎、梨狀肌、跑者膝、風池）', value: this.q, oninput: (e) => { this.q = e.target.value.trim(); this.lim = 40; if (this.isM()) this.mview('list'); this.renderList(); } });
       this.addBtn = h('button', { class: 'btn pri', onclick: () => this.edit(null) }, '＋ 新增');
-      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), this.addBtn)));
+      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), h('button', { class: 'btn', title: '沒有網路也能用：確認網站已存在這台裝置，並下載參考書 PDF', onclick: () => this.open('__offline') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⬇'), '離線包'), this.addBtn)));
       this.root = root; this.filters = h('div', { class: 'kb-filters m-hide' }); this.subf = h('div', { class: 'kb-filters sub' });
       // 手機：篩選收合成一顆按鈕，避免清單被推到很下面
       this.fbtn = h('button', { class: 'btn kb-fbtn', 'aria-expanded': 'false', onclick: () => { const on = this.filters.classList.toggle('m-hide'); this.fbtn.setAttribute('aria-expanded', on ? 'false' : 'true'); this.fbtnLabel(); } });
@@ -4473,14 +4480,14 @@ window.MER_NOTES = {
       const F = window.KB_FIGS || {}; const U = this.figUses(); const st = this._fg || (this._fg = { cat: '全部', q: '', sel: null });
       const ids = Object.keys(F); const cnt = {}; ids.forEach((k) => { const c = FIGCAT(k, F[k].cap); cnt[c] = (cnt[c] || 0) + 1; });
       D.ap(h('div', { class: 'eyebrow' }, '示意圖總覽'), h('h2', null, '全部原創示意圖（' + ids.length + ' 張）'),
-        h('p', { class: 'small muted' }, '依主題分類；點圖可放大，並列出用到這張圖的條目。所有示意圖都依教科書共通知識重新繪製，不是書上的原圖。'));
+        h('p', { class: 'small muted' }, '依主題分類；點圖可放大，並列出用到這張圖的條目。手繪示意圖依教科書共通知識重新繪製，不是書上的原圖；標「3D 模型投影」的圖由本站 3D 圖譜的 BodyParts3D 模型（© DBCLS，CC BY-SA 2.1 JP）投影成線稿，再標上經絡、穴位、經筋與神經。'));
       const q = h('input', { class: 'fsearch', placeholder: '搜尋圖名或說明，例如：鵝足、薦骨、郄穴', value: st.q, 'aria-label': '搜尋示意圖' });
       const grid = h('div', { class: 'fig-grid' });
       const chips = h('div', { class: 'chips', style: { margin: '8px 0' } }, ['全部'].concat(FIGCATS).map((c) => h('button', { class: 'chip sm' + (st.cat === c ? ' on' : ''), 'aria-pressed': st.cat === c ? 'true' : 'false', onclick: () => { st.cat = c; st.sel = null; st.lim = 0; this.renderDetail(); } }, c + ' ' + (c === '全部' ? ids.length : cnt[c] || 0))));
       const draw = () => {
         clear(grid); const kw = st.q.trim();
         const L = ids.filter((k) => (st.cat === '全部' || FIGCAT(k, F[k].cap) === st.cat) && (!kw || (figTitle(F[k]) + F[k].cap).includes(kw)));
-        const lim = st.lim || (this.isM() ? 24 : 999); if (L.length > lim) setTimeout(() => grid.ap(h('button', { class: 'btn', style: { gridColumn: '1 / -1', justifyContent: 'center', minHeight: '44px' }, onclick: () => { st.lim = lim + 48; draw(); } }, '顯示更多（還有 ' + (L.length - lim) + ' 張）')), 0); L.splice(lim);
+        const lim = st.lim || (this.isM() ? 24 : 96); if (L.length > lim) setTimeout(() => grid.ap(h('button', { class: 'btn', style: { gridColumn: '1 / -1', justifyContent: 'center', minHeight: '44px' }, onclick: () => { st.lim = lim + 48; draw(); } }, '顯示更多（還有 ' + (L.length - lim) + ' 張）')), 0); L.splice(lim);
         if (!L.length) grid.ap(h('p', { class: 'muted small' }, '找不到符合的示意圖。'));
         L.forEach((k) => { const th = h('div', { class: 'fig-th' }); th.innerHTML = F[k].svg;
           grid.ap(h('button', { class: 'fig-card' + (st.sel === k ? ' on' : ''), onclick: () => { st.sel = st.sel === k ? null : k; this.renderDetail(); setTimeout(() => { const e = $('.fig-big'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); } }, th, h('span', { class: 'fig-name' }, figTitle(F[k])), h('span', { class: 'fig-cat' }, FIGCAT(k, F[k].cap) + '・' + (U[k] || []).length + ' 條'))); });
@@ -4619,16 +4626,17 @@ window.MER_NOTES = {
           h('p', { class: 'small' }, Auth.canPublish() ? '你是管理員：新增或修改的條目會直接發佈；也可以在「審核佇列」核准別人的投稿。' : Auth.canSubmit() ? '你可以投稿：用文字、語音輸入或拍照讓 Claude 辨識，送出後由管理員審核。' : '登入並取得投稿權限後，可以用文字、語音或照片投稿新知識（需管理員審核）。'));
         return;
       }
-      if (it.type === 'muscle') { D.ap(h('div', { class: 'eyebrow' }, '肌肉'), h('h3', null, it.title)); { if (this.has('tp-' + it.mid)) D.ap(h('div', { class: 'row', style: { margin: '6px 0' } }, h('button', { class: 'btn sm', onclick: () => this.open('tp-' + it.mid) }, '激痛點與轉移痛（Travell & Simons）'))); const subs = (window.MUSCLES_EXT || []).filter((x) => x.parent === it.mid); if (subs.length) D.ap(h('div', { class: 'chips', style: { margin: '6px 0' } }, h('span', { class: 'small muted' }, '細分：'), subs.map((x) => h('button', { class: 'chip sm', onclick: () => this.open('mx-' + x.id) }, x.name)))); } const m = MU[it.mid]; D.ap(h('dl', { class: 'kv' }, h('dt', null, '起點'), h('dd', null, m.origin), h('dt', null, '止點'), h('dd', null, m.insertion), h('dt', null, '作用'), h('dd', null, m.action), h('dt', null, '觸診'), h('dd', null, m.palpation), h('dt', null, '放鬆'), h('dd', null, m.release), h('dt', null, '轉移痛'), h('dd', null, m.referral), m.nerve ? h('dt', null, '神經') : null, m.nerve ? h('dd', null, m.nerve) : null), h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn pri', onclick: () => V3.focusMuscle(m.id) }, '在 3D 看位置'), cmpBtn('muscle', m.id))); this.detBlock(D, (DET.mu[m.id] || {}).md); this.detBlock(D, (window.MUCARD || {})[m.id], '資料卡：血管、協同與拮抗、筋膜線、檢查'); { const subs = (window.MUSCLES_EXT || []).filter((x) => x.parent === m.id).map((x) => String(x.name).replace(/（.*$/, '')); this.relFigBlock(D, String(m.name).replace(/（.*?）/g, '').split('／').concat(MU_ALIAS[m.id] || [], subs), figIdsIn((DET.mu[m.id] || {}).md, (window.MUCARD || {})[m.id])); } this.figBlock(D, 'mu:' + m.id); TX.relatedBlock(D, [m.name.replace(/（.*/, '')]); return; }
-      if (it.type === 'point') { const p = PT[it.pid]; D.ap(h('div', { class: 'eyebrow' }, it.src), h('h3', null, it.title), h('dl', { class: 'kv' }, h('dt', null, '定位'), h('dd', null, p.loc), h('dt', null, '主治'), h('dd', null, p.ind), h('dt', null, '推拿'), h('dd', null, p.tn || '—')), h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn pri', onclick: () => V3.focusPoint(p.id) }, '在 3D 看位置'), cmpBtn('point', p.id))); this.detBlock(D, (DET.pt[p.id] || {}).md); this.relFigBlock(D, [String(p.name).replace(/（.*$/, '')].concat((String(p.name).match(/（(.+?)）/) || [])[1] || []), figIdsIn((DET.pt[p.id] || {}).md)); this.figBlock(D, 'pt:' + p.id); const rm = ((DET.pt[p.id] || {}).muscles || []).filter((x) => MU[x]); if (rm.length) D.ap(h('div', { class: 'chips', style: { marginTop: '8px' } }, rm.map((x) => h('button', { class: 'chip', onclick: () => V3.focusMuscle(x) }, h('span', { class: 'dot t' }), MU[x].name)))); return; }
-      if (it.type === 'sinew') { const s = SIN[it.sid]; D.ap(h('div', { class: 'eyebrow' }, '經筋・課堂筆記'), h('h3', null, s.name), h('p', null, s.note), h('p', null, h('b', null, '病候：'), s.sick), h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => V3.focusSinew(s.id) }, '在 3D 看循行'), h('button', { class: 'btn', onclick: () => this.open('d-sn-overview') }, '經筋總論'), cmpBtn('sinew', s.id))); this.detBlock(D, (DET.sn[s.id] || {}).md); this.relFigBlock(D, [s.name], figIdsIn((DET.sn[s.id] || {}).md)); TX.relatedBlock(D, [s.name]); return; }
+      if (it.type === 'muscle') { D.ap(h('div', { class: 'eyebrow' }, '肌肉'), h('h3', null, it.title)); { if (this.has('tp-' + it.mid)) D.ap(h('div', { class: 'row', style: { margin: '6px 0' } }, h('button', { class: 'btn sm', onclick: () => this.open('tp-' + it.mid) }, '激痛點與轉移痛（Travell & Simons）'))); const subs = (window.MUSCLES_EXT || []).filter((x) => x.parent === it.mid); if (subs.length) D.ap(h('div', { class: 'chips', style: { margin: '6px 0' } }, h('span', { class: 'small muted' }, '細分：'), subs.map((x) => h('button', { class: 'chip sm', onclick: () => this.open('mx-' + x.id) }, x.name)))); } const m = MU[it.mid]; D.ap(h('dl', { class: 'kv' }, h('dt', null, '起點'), h('dd', null, m.origin), h('dt', null, '止點'), h('dd', null, m.insertion), h('dt', null, '作用'), h('dd', null, m.action), h('dt', null, '觸診'), h('dd', null, m.palpation), h('dt', null, '放鬆'), h('dd', null, m.release), h('dt', null, '轉移痛'), h('dd', null, m.referral), m.nerve ? h('dt', null, '神經') : null, m.nerve ? h('dd', null, m.nerve) : null), h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn pri', onclick: () => V3.focusMuscle(m.id) }, '在 3D 看位置'), cmpBtn('muscle', m.id))); this.pjFig(D, 'pj-mu-' + m.id); this.detBlock(D, (DET.mu[m.id] || {}).md); this.detBlock(D, (window.MUCARD || {})[m.id], '資料卡：血管、協同與拮抗、筋膜線、檢查'); { const subs = (window.MUSCLES_EXT || []).filter((x) => x.parent === m.id).map((x) => String(x.name).replace(/（.*$/, '')); this.relFigBlock(D, String(m.name).replace(/（.*?）/g, '').split('／').concat(MU_ALIAS[m.id] || [], subs), figIdsIn((DET.mu[m.id] || {}).md, (window.MUCARD || {})[m.id]).concat(['pj-mu-' + m.id])); } this.figBlock(D, 'mu:' + m.id); TX.relatedBlock(D, [m.name.replace(/（.*/, '')]); return; }
+      if (it.type === 'point') { const p = PT[it.pid]; D.ap(h('div', { class: 'eyebrow' }, it.src), h('h3', null, it.title), h('dl', { class: 'kv' }, h('dt', null, '定位'), h('dd', null, p.loc), h('dt', null, '主治'), h('dd', null, p.ind), h('dt', null, '推拿'), h('dd', null, p.tn || '—')), h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn pri', onclick: () => V3.focusPoint(p.id) }, '在 3D 看位置'), cmpBtn('point', p.id))); this.detBlock(D, (DET.pt[p.id] || {}).md); this.relFigBlock(D, [String(p.name).replace(/（.*$/, '')].concat((String(p.name).match(/（(.+?)）/) || [])[1] || []), figIdsIn((DET.pt[p.id] || {}).md), ['pj-mer-' + p.mer]); this.figBlock(D, 'pt:' + p.id); const rm = ((DET.pt[p.id] || {}).muscles || []).filter((x) => MU[x]); if (rm.length) D.ap(h('div', { class: 'chips', style: { marginTop: '8px' } }, rm.map((x) => h('button', { class: 'chip', onclick: () => V3.focusMuscle(x) }, h('span', { class: 'dot t' }), MU[x].name)))); return; }
+      if (it.type === 'sinew') { const s = SIN[it.sid]; D.ap(h('div', { class: 'eyebrow' }, '經筋・課堂筆記'), h('h3', null, s.name), h('p', null, s.note), h('p', null, h('b', null, '病候：'), s.sick), h('div', { class: 'row' }, h('button', { class: 'btn pri', onclick: () => V3.focusSinew(s.id) }, '在 3D 看循行'), h('button', { class: 'btn', onclick: () => this.open('d-sn-overview') }, '經筋總論'), cmpBtn('sinew', s.id))); this.pjFig(D, 'pj-sw-' + s.id, '分布圖（3D 模型投影）'); this.detBlock(D, (DET.sn[s.id] || {}).md); this.relFigBlock(D, [s.name], figIdsIn((DET.sn[s.id] || {}).md).concat(['pj-sw-' + s.id])); TX.relatedBlock(D, [s.name]); return; }
       if (it.type === 'bone' || it.type === 'tech') {
         D.ap(h('div', { class: 'row' }, h('span', { class: 'badge j' }, it.cat), h('span', { class: 'badge' }, it.src), it.risk ? h('span', { class: 'badge ' + (it.risk === '高' ? 't' : it.risk === '中' ? 'y' : 'j') }, '風險' + it.risk) : null),
           h('h3', null, it.title), it.type === 'bone' ? h('div', { class: 'row' }, h('span', { class: 'muted small mono' }, DET.bn[it.id].en), h('span', { class: 'sp' }), cmpBtn('bone', it.id)) : null);
         const md = it.type === 'bone' ? DET.bn[it.id].md : TQ[it.id].md;
         const box = h('div', { class: 'prose', html: this.md(md) }); D.ap(box); this.bindRefs(box);
         if (it.type === 'tech') this.detBlock(D, (window.TECHADD || {})[it.id], '教材要領（推拿手法學等）');
-        if (it.type === 'bone') { const fl = ((window.FIGLATE || {})[it.id] || []).filter((x) => (window.KB_FIGS || {})[x[0]]); if (fl.length) { const fb = h('div', { class: 'prose', html: this.md(fl.map((x) => '[[fig:' + x[0] + ']]').join('\n')) }); D.ap(h('h4', { class: 'ph' }, '原創示意圖'), fb); this.bindRefs(fb); } const bnm = String(DET.bn[it.id].name || ''); const bnames = [bnm.replace(/（.*$/, '')].filter((n) => BONE_NAMES()[n] === it.id); this.relFigBlock(D, bnames, fl.map((x) => x[0]).concat(figIdsIn(md))); this.figBlock(D, 'bn:' + it.id); }
+        if (it.type === 'bone') this.pjFig(D, 'pj-bn-' + it.id.slice(3));
+        if (it.type === 'bone') { const fl = ((window.FIGLATE || {})[it.id] || []).filter((x) => (window.KB_FIGS || {})[x[0]] && x[0] !== 'pj-bn-' + it.id.slice(3)); if (fl.length) { const fb = h('div', { class: 'prose', html: this.md(fl.map((x) => '[[fig:' + x[0] + ']]').join('\n')) }); D.ap(h('h4', { class: 'ph' }, '原創示意圖'), fb); this.bindRefs(fb); } const bnm = String(DET.bn[it.id].name || ''); const bnames = [bnm.replace(/（.*$/, '')].filter((n) => BONE_NAMES()[n] === it.id); this.relFigBlock(D, bnames, fl.map((x) => x[0]).concat(figIdsIn(md))); this.figBlock(D, 'bn:' + it.id); }
         const links = [];
         (it.muscles || []).forEach((m) => MU[m] && links.push(h('button', { class: 'chip', onclick: () => V3.focusMuscle(m) }, h('span', { class: 'dot t' }), MU[m].name)));
         (it.points || []).forEach((p) => PT[p] && links.push(h('button', { class: 'chip', onclick: () => V3.focusPoint(p) }, h('span', { class: 'dot j' }), PT[p].name)));
@@ -4651,6 +4659,7 @@ window.MER_NOTES = {
       D.ap(h('h3', null, it.title));
       if (it.tags && it.tags.length) D.ap(h('div', { class: 'chips', style: { margin: '6px 0' } }, it.tags.map((t) => h('button', { class: 'chip sm', onclick: () => this.openSearch(t) }, '#' + t))));
       const body = h('div', { class: 'prose', html: this.md(it.body, it.src) }); D.ap(body); this.bindRefs(body);
+      if (nvId) this.pjFig(D, 'pj-nv-' + nvId.replace(/^n-/, ''), '走向圖（3D 模型投影）');
       const links = [];
       (it.muscles || []).forEach((m) => MU[m] && links.push(h('button', { class: 'chip', onclick: () => V3.focusMuscle(m) }, h('span', { class: 'dot t' }), MU[m].name)));
       (it.points || []).forEach((p) => PT[p] && links.push(h('button', { class: 'chip', onclick: () => V3.focusPoint(p) }, h('span', { class: 'dot j' }), PT[p].name)));
@@ -4671,8 +4680,11 @@ window.MER_NOTES = {
     has(id) { return !!this.title(id); },
     // 參考書圖：列出書名、圖號、頁碼與圖題，請翻閱原書（網站不複製圖）
     // 依名稱自動找出相關的原創示意圖，點開才繪製（避免頁面太長）
-    relFigBlock(D, names, skip) {
-      const ids = FIGREL(names, skip, 8); if (!ids.length) return;
+    // 3D 投影的位置圖：直接顯示在詳解頁
+    pjFig(D, id, label) { if (!(window.KB_FIGS || {})[id]) return false; const box = h('div', { class: 'prose', html: this.md('[[fig:' + id + ']]') }); D.ap(h('h4', { class: 'ph' }, label || '位置圖（3D 模型投影）'), box); this.bindRefs(box); return true; },
+    relFigBlock(D, names, skip, primary) {
+      const F = window.KB_FIGS || {}; const pre = (primary || []).filter((x) => F[x] && !(skip || []).includes(x));
+      const ids = pre.concat(FIGREL(names, (skip || []).concat(pre), 8 - pre.length)); if (!ids.length) return;
       const det = h('details', { class: 'figrel' }, h('summary', { class: 'eyebrow', style: { cursor: 'pointer' } }, '相關原創示意圖（' + ids.length + '）'));
       let done = false; det.addEventListener('toggle', () => { if (!det.open || done) return; done = true; const box = h('div', { class: 'prose', html: this.md(ids.map((x) => '[[fig:' + x + ']]').join('\n')) }); det.ap(box); this.bindRefs(box); });
       D.ap(h('hr', { class: 'thin' }), det);
@@ -5840,7 +5852,8 @@ window.MER_NOTES = {
     ['膝蓋急性腫脹、卡住無法伸直（鎖死）', '上下樓梯膝前輕微痠'], ['青少年側彎角度持續增加', '慣用手側肩膀稍低'],
   ];
   const FIGCAT_FIX = { 'fd-elbow-tri': '骨頭與關節', 'fd-tri3': '手法與測試', 'fd-longsit': '手法與測試', 'fd-core-cyl': '肌肉', 'fd-tlf': '肌肉', 'fd-order-cmp': '手法與測試' };
-  const FIGCAT = (id, cap) => { if (FIGCAT_FIX[id]) return FIGCAT_FIX[id]; const t = id + ' ' + cap;
+  const FIGCAT_PJ = { 'pj-mer': '經絡', 'pj-sw': '經筋', 'pj-mu': '肌肉', 'pj-bn': '骨頭與關節', 'pj-nv': '神經', 'pj-nvg': '神經', 'pj-pt': '穴位' };
+  const FIGCAT = (id, cap) => { if (FIGCAT_FIX[id]) return FIGCAT_FIX[id]; const pj = /^pj-[a-z]+/.exec(id); if (pj && FIGCAT_PJ[pj[0]]) return FIGCAT_PJ[pj[0]]; const t = id + ' ' + cap;
     if (/sinew|jj-|經筋|結筋|hjw/.test(t)) return '經筋';
     if (/points|mu-points|yuan|xi-luo|he-conf|eight|backshu|cun|wushu|穴/.test(t)) return '穴位';
     if (/ziwu|yinyang|ren-du|wuxing|jl-depth|經脈|經絡/.test(t)) return '經絡';
@@ -5864,7 +5877,17 @@ window.MER_NOTES = {
     'red': { topic: '紅旗', name: '先轉介的情況', pool: () => REDFLAGS.map((x, i) => String(i)),
       make(id) { const r = REDFLAGS[+id]; const others = REDFLAGS.filter((x, i) => i !== +id).map((x) => x[1]);
         return { stem: '下面哪一個情況應該先請客人就醫、不要直接推拿？', ans: r[0], opts: [r[1]].concat(shuffle(others).slice(0, 2)), explain: '紅旗徵象代表可能有神經、血管、感染、骨折或內科問題；先轉介，確認排除後再推拿。', go: ['kb', 'sx-index'] }; } },
-    'fig': { topic: '看圖辨識', name: '看圖說主題', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /aria-label/.test(window.KB_FIGS[k].svg || '')),
+    // 3D 投影圖：認肌肉、骨頭、神經（圖中標題與說明欄會遮住）
+    'pj-mu': { topic: '肌肉', name: '看圖認肌肉', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /^pj-mu-/.test(k) && MU[k.slice(6)]),
+      make(k) { const id = k.slice(6); const m = MU[id]; const reg = ALLMU().filter((x) => x.id !== id && x.region === m.region && MU[x.id]); const oth = ALLMU().filter((x) => x.id !== id && MU[x.id]);
+        return { stem: '圖中紅色標示的是哪一條肌肉？', ans: m.name, opts: [...new Set(shuffle(reg).slice(0, 3).concat(shuffle(oth)).map((x) => x.name))].filter((x) => x !== m.name).slice(0, 3), explain: window.KB_FIGS[k].cap, fig: k, hideTitle: true, go: goMu(id) }; } },
+    'pj-bn': { topic: '骨骼', name: '看圖認骨頭', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /^pj-bn-/.test(k) && DET.bn && DET.bn['bn-' + k.slice(6)]),
+      make(k) { const bid = 'bn-' + k.slice(6); const B = DET.bn; const ans = B[bid].name; const oth = Object.keys(B).filter((x) => x !== bid).map((x) => B[x].name);
+        return { stem: '圖中綠色標示的是哪一塊骨頭？', ans, opts: [...new Set(shuffle(oth))].filter((x) => x !== ans).slice(0, 3), explain: window.KB_FIGS[k].cap, fig: k, hideTitle: true, go: ['kb', bid] }; } },
+    'pj-nv': { topic: '神經', name: '看圖認神經', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /^pj-nv-/.test(k)),
+      make(k) { const nm = (f) => figTitle(f).replace(/走向$/, ''); const F = window.KB_FIGS; const ans = nm(F[k]); const oth = Object.keys(F).filter((x) => /^pj-nv-/.test(x) && x !== k).map((x) => nm(F[x]));
+        return { stem: '圖中黃線是哪一條神經的走向？', ans, opts: [...new Set(shuffle(oth))].filter((x) => x !== ans).slice(0, 3), explain: F[k].cap, fig: k, hideTitle: true, go: ['kb', 'nv:n-' + k.slice(6)] }; } },
+    'fig': { topic: '看圖辨識', name: '看圖說主題', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /aria-label/.test(window.KB_FIGS[k].svg || '') && !/^pj-(mer|pt|mu|bn|nv-)/.test(k)),
       make(id) { const F = window.KB_FIGS; const f = F[id]; const cat = FIGCAT(id, f.cap); const ans = figTitle(f);
         const same = Object.keys(F).filter((k) => k !== id && FIGCAT(k, F[k].cap) === cat).map((k) => figTitle(F[k])).filter((x) => x && x !== ans);
         const oth = Object.keys(F).filter((k) => k !== id).map((k) => figTitle(F[k])).filter((x) => x && x !== ans);
@@ -5993,6 +6016,7 @@ window.MER_NOTES = {
     { const top = $('.top-in'); if (top && !$('#netbar')) top.insertBefore(h('div', { id: 'netbar', class: 'netbar' }), $('#acct')); }
     ['online', 'offline', 'tn-update', 'tn-install'].forEach((ev) => window.addEventListener(ev, () => Net.render())); Net.render();
     window.addEventListener('tn-gate', () => { if (LOCKED && curTab !== 'v3d') Gate.render($('#p-' + curTab), curTab); });
+    ensureFigSym();
     V3.build($('#p-v3d'));
     if (!LOCKED) { Assess.build($('#p-assess')); Ask.build($('#p-ask')); Chain.build($('#p-chain')); Sim.build($('#p-sim')); KB.build($('#p-kb')); Practice.build($('#p-practice')); }
     if (!LOCKED) {
