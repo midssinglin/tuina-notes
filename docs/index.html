@@ -3907,7 +3907,7 @@ window.MER_NOTES = {
         + (cand.length ? '\n\n=== 可對應的評估項目（id｜項目｜所屬站） ===\n' + cand.map((c) => c.f.id + '｜' + c.f.label + '｜' + c.g).join('\n') : '')
         + (lpText ? '\n\n=== 本機比對最可能的評估規則（完整內容） ===\n' + lpText : '')
         + (entry.local ? '\n\n=== 本機初步方案（由本站資料自動組成，供你修正） ===\n' + entry.local.replace(/\[\[[a-z]+:([\w-]+)\]\]/g, (m0, id) => (MU[id] || PT[id] || {}).name || id) : '')
-        + (mode === 'diag' ? '\n\n=== 本站手法清單（名稱｜分類） ===\n' + (window.TECHS || []).map((t) => t.name + '｜' + t.group).join('；') : '')
+        + (mode === 'diag' ? '\n\n=== 本站手法清單（id｜名稱｜分類；引用時寫 [[k:id]]） ===\n' + (window.TECHS || []).map((t) => t.id + '｜' + t.name + '｜' + t.group).join('；') : '')
         + (mode === 'diag' ? '\n\n=== 評估規則（id｜名稱｜說明） ===\n' + pats : '')
         + '\n\n=== 本站資料（條目） ===\n' + (ctx || '（沒有找到直接相關的條目）')
         + '\n\n肌肉 id：' + window.MUSCLES.map((m) => m.id + '=' + m.name.replace(/（.*?）/g, '')).join('；');
@@ -3916,7 +3916,11 @@ window.MER_NOTES = {
         const r = await s.json(prompt.slice(0, 32000), { modelTier: 'default' });
         const arr = (v) => (Array.isArray(v) ? v : []);
         const P = {}; window.PATTERNS.forEach((p) => (P[p.id] = p));
-        entry.ans = { answer: String(r.answer || ''), patterns: arr(r.patterns).filter((x) => x && P[x.id]).slice(0, 4), check: arr(r.check).filter((x) => x && FIND[x.f]).slice(0, 8), muscles: arr(r.muscles).map(String).filter((x) => MU[x]).slice(0, 10), points: arr(r.points).map(String).filter((x) => PT[x]).slice(0, 10), refs: arr(r.refs).map(String).filter((x) => KB.has(x)).slice(0, 10), refer: !!r.refer, followups: arr(r.followups).map(String).slice(0, 3) };
+        // AI 有時用名稱代替 id：能對上手法或條目就換成 id，對不上就只留文字
+        const fixRef = (txt) => String(txt || '').replace(/\[\[([mpsk]):([^\]]+)\]\]/g, (m0, k, id) => { id = id.trim(); if (k === 'm' && MU[id]) return m0; if (k === 'p' && PT[id]) return m0; if (k === 's' && SIN[id]) return m0; if (k === 'k' && KB.has(id)) return m0;
+          const nm = id.replace(/[（(].*$/, ''); const t = (window.TECHS || []).find((x) => x.name === id || x.name.startsWith(nm)); if (t) return '[[k:' + t.id + ']]';
+          const mu = window.MUSCLES.find((x) => x.name.replace(/（.*?）/g, '') === nm); if (mu) return '[[m:' + mu.id + ']]'; const pt = window.POINTS.find((x) => x.name === nm); if (pt) return '[[p:' + pt.id + ']]'; return '「' + id + '」'; });
+        entry.ans = { answer: fixRef(r.answer), patterns: arr(r.patterns).filter((x) => x && P[x.id]).slice(0, 4), check: arr(r.check).filter((x) => x && FIND[x.f]).slice(0, 8), muscles: arr(r.muscles).map(String).filter((x) => MU[x]).slice(0, 10), points: arr(r.points).map(String).filter((x) => PT[x]).slice(0, 10), refs: arr(r.refs).map(String).filter((x) => KB.has(x)).slice(0, 10), refer: !!r.refer, followups: arr(r.followups).map(String).slice(0, 3) };
       } catch (e) {
         const code = e && e.code;
         entry.err = code === 'busy' ? AI_NAME + ' 的伺服器目前太忙（已自動換模型重試仍失敗），請過幾分鐘再試；下面先提供本機整理的方案。' : code === 'rate_limited' ? AI_NAME + ' 的免費額度暫時用完（已自動換模型重試），請稍後再試；下面先提供本機整理的方案。' : code === 'not_granted' ? (FB ? 'AI 功能尚未啟用或沒有權限。' : '你沒有允許這個頁面使用 Claude。') : 'AI 整理失敗，請再試一次。（' + String((e && e.message) || e).slice(0, 80) + '）';
