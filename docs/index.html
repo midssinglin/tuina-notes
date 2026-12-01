@@ -596,6 +596,179 @@ a.pdfp { color: var(--jade); text-decoration: underline; }
 .fig-full svg { width: 1100px; max-width: none; height: auto; display: block; }
 .fig-full .fig-close { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 101; }
 .fig-full .fig-zbar { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 12px; z-index: 101; display: flex; gap: 6px; }
+
+/* ====================================================================
+   2026-11 視覺整理：「線裝手札」
+   概念不變（青瓷紙色、墨字、朱＝緊、靛＝被拉長）；這一段把層次拉開：
+   清單像目錄（細線分隔、不加框），內容像書頁（留白、陰影、朱筆標記）。
+   朱色小方塊只用在標題記號，和「緊」的語意一致、也像朱筆圈點。
+   ==================================================================== */
+:root { --shadow-page: 0 1px 0 rgba(28, 39, 36, .05), 0 10px 26px -14px rgba(28, 39, 36, .22); --r-lg: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow-page: 0 10px 26px -14px rgba(0, 0, 0, .7); } }
+:root[data-theme="dark"] { --shadow-page: 0 10px 26px -14px rgba(0, 0, 0, .7); }
+body { font-size: 15.5px; line-height: 1.7; }
+
+.brand h1 { font-size: 23px; letter-spacing: .08em; }
+.brand .seal { background: var(--tight); color: var(--surface); border-color: var(--tight); border-radius: 5px; width: 27px; height: 27px; font-weight: 700; }
+.tab { padding: 10px 15px 12px; letter-spacing: .06em; border-bottom-width: 3px; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { font-family: var(--f-display); }
+
+.sec-h { margin-bottom: 6px; }
+.sec-h h2 { font-size: 27px; letter-spacing: .04em; display: flex; align-items: center; gap: 11px; }
+.sec-h h2::before { content: ""; width: 7px; height: .95em; background: var(--tight); border-radius: 1.5px; flex: none; }
+.lead { font-size: 14.5px; line-height: 1.75; max-width: 46em; }
+
+.eyebrow { font-family: var(--f-body); font-size: 12.5px; letter-spacing: .08em; text-transform: none; color: var(--ink3); }
+.badge { font-family: var(--f-body); font-size: 12px; padding: 1px 7px; border-radius: 5px; line-height: 1.6; }
+.chip { transition: background-color .12s, border-color .12s; }
+.chip.on { font-weight: 600; }
+.btn { border-radius: 9px; transition: background-color .12s, border-color .12s, transform .06s; }
+.btn:active { transform: translateY(1px); }
+.btn.pri { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .14); }
+.btn.pri:hover { background: color-mix(in srgb, var(--jade) 88%, #000); border-color: transparent; }
+.card { border-radius: 12px; }
+.alert { border-radius: 12px; }
+
+.kb-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.kb-top .kb-search { flex: 1 1 340px; width: auto; min-width: 0; }
+.kb-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.kb-acts .btn { white-space: nowrap; }
+.kb-search:focus, .fsearch:focus, .inp:focus { border-color: var(--jade); outline: 2px solid var(--jade-soft); outline-offset: 0; }
+
+.kb-list { gap: 0; border-top: 1px solid var(--line); }
+.kb-item { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 13px 12px 12px; position: relative; }
+.kb-item:hover { background: var(--surface); }
+.kb-item.on { background: var(--surface); box-shadow: inset 4px 0 0 var(--tight); }
+.kb-item h4 { font-size: 16px; line-height: 1.45; }
+.kb-item p { font-size: 13.5px; line-height: 1.6; color: var(--ink2); }
+.kb-item .kb-meta { margin-top: 7px; }
+
+.kb-detail { border-radius: var(--r-lg); box-shadow: var(--shadow-page); padding: 22px 26px 26px; }
+.kb-detail > h3, .kb-detail h3 { font-size: 24px; line-height: 1.4; margin: 6px 0 12px; letter-spacing: .02em; }
+.prose { font-size: 15.5px; line-height: 1.85; max-width: 42em; }
+.prose p { margin: 0 0 12px; }
+.prose ul, .prose ol { margin: 0 0 14px; padding-left: 1.35em; }
+.prose li { margin: 4px 0; }
+.prose li::marker { color: var(--jade); }
+.prose strong { font-weight: 700; }
+h4.ph { font-family: var(--f-display); font-size: 17.5px; line-height: 1.45; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; gap: 9px; align-items: baseline; }
+h4.ph::before { content: ""; width: 9px; height: 9px; background: var(--tight); border-radius: 1.5px; flex: none; transform: translateY(-1px); }
+.prose > h4.ph:first-child { margin-top: 6px; }
+a.link { cursor: pointer; }
+a.link.ref { text-decoration-color: color-mix(in srgb, var(--jade) 45%, transparent); text-decoration-thickness: 1px; }
+a.link.ref:hover { text-decoration-color: var(--jade); background: var(--jade-soft); border-radius: 3px; }
+.tblwrap { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0 16px; background: var(--surface); max-width: none; }
+.prose table, .tblwrap table { border-collapse: collapse; width: 100%; margin: 0; font-size: 14px; line-height: 1.65; }
+.prose td, .prose th, .tblwrap td, .tblwrap th { border: 0; border-bottom: 1px solid var(--line); padding: 8px 12px; }
+.prose th, .tblwrap th { background: var(--surface2); font-weight: 700; color: var(--ink); white-space: nowrap; font-size: 13.5px; }
+.tblwrap tr:last-child td { border-bottom: 0; }
+.tblwrap tr:nth-child(odd) td { background: color-mix(in srgb, var(--surface2) 38%, transparent); }
+.tblwrap td:first-child { font-weight: 600; color: var(--ink); min-width: 5.5em; }
+.tblwrap td + td, .tblwrap th + th { border-left: 1px solid var(--line); }
+.kb-conflict { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); border-radius: 10px; padding: 10px 14px 10px 40px; position: relative; font-size: 14.5px; line-height: 1.7; }
+.kb-conflict::before { content: "!"; position: absolute; left: 12px; top: 11px; width: 19px; height: 19px; border-radius: 50%; background: var(--warn); color: var(--surface); font-weight: 700; font-size: 13px; line-height: 19px; text-align: center; }
+.kb-fig { border-radius: 12px; padding: 12px 12px 10px; background: color-mix(in srgb, var(--surface2) 30%, var(--surface)); }
+.kb-fig figcaption { font-size: 13px; line-height: 1.65; color: var(--ink2); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+
+.as-left { border-radius: var(--r-lg); }
+.as-step { border-radius: 11px; padding: 8px 11px; }
+.as-step .sub { font-size: 12px; }
+.as-step .cnt, .as-row .sd, .chip .sd { font-family: var(--f-body); font-size: 12px; font-weight: 600; }
+.fgroup h3 { font-size: 15.5px; font-family: var(--f-body); font-weight: 700; color: var(--ink); }
+.fgroup + .fgroup { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.pat { border-radius: 12px; padding: 14px 16px; }
+.pat-h h4 { font-size: 17.5px; }
+.res-h h3 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.res-h h3::before { content: ""; width: 8px; height: 8px; background: var(--tight); border-radius: 1.5px; flex: none; }
+#as-res > .card { box-shadow: var(--shadow-page); }
+.meter { height: 6px; width: 84px; }
+.side-b { font-family: var(--f-body); font-size: 12px; padding: 0 6px; border-radius: 5px; }
+.empty { border-radius: 12px; padding: 28px 22px; line-height: 1.8; }
+
+/* 評估：說明收合、下一步檢查、前後比對、模式收合 */
+.as-help { margin: 0 0 10px; }
+.as-help summary { cursor: pointer; font-size: 13.5px; color: var(--jade); width: fit-content; }
+.as-help .lead { margin: 6px 0 0; }
+.as-bar { margin: 0 0 12px; gap: 10px; }
+.as-bar .as-mode { margin: 0; flex: 0 1 320px; }
+.as-mview { display: none; }
+.as-acts { margin-top: 10px; gap: 6px; }
+.as-next { border-color: var(--jade); }
+.nx-row { border-top: 1px dashed var(--line); padding: 10px 0; display: grid; gap: 4px; }
+.nx-row:first-child { border-top: 0; padding-top: 2px; }
+.nx-t { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.nx-how { line-height: 1.6; }
+.nx-btn { gap: 6px; margin-top: 2px; }
+.nx-neg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.diff-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 0; }
+details.pat > summary { list-style: none; cursor: pointer; }
+details.pat > summary::-webkit-details-marker { display: none; }
+details.pat > summary h4::before { content: "▸"; display: inline-block; margin-right: 6px; color: var(--ink3); font-family: var(--f-body); font-size: 13px; transition: transform .12s; }
+details.pat[open] > summary h4::before { transform: rotate(90deg); }
+details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, var(--surface)); }
+.pat-n { white-space: nowrap; }
+@media (max-width: 900px) {
+  .as-mview { display: flex; flex: 1 1 200px; }
+  .as-bar .as-mode { flex: 1 1 200px; }
+  .as-show-res .as-left, .as-show-res .as-steps { display: none; }
+  .panel:not(.as-show-res) > .grid2 > #as-res { display: none; }
+  .jump { display: inline-flex !important; }
+  .pat-n { display: none; }
+}
+@media (max-width: 640px) {
+  .sec-h h2 { font-size: 22px; gap: 9px; }
+  .sec-h h2::before { width: 6px; }
+  .kb-detail { padding: 16px 15px 20px; box-shadow: none; }
+  .kb-detail > h3, .kb-detail h3 { font-size: 20.5px; }
+  .prose { font-size: 15.5px; line-height: 1.8; }
+  h4.ph { font-size: 16.5px; margin-top: 18px; }
+  .kb-top { gap: 8px; }
+  .kb-top .kb-search { flex-basis: 100%; }
+  .kb-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .kb-acts .btn { justify-content: center; padding: 7px 2px; font-size: 13px; gap: 3px; }
+  .kb-acts .ic { display: none; }
+  .tab { padding: 8px 2px 9px; font-size: 14px; letter-spacing: 0; border-bottom-width: 2.5px; }
+  .tab[aria-selected="true"] { font-family: var(--f-body); }
+  .brand h1 { font-size: 19px; letter-spacing: .05em; }
+  .brand .seal { width: 24px; height: 24px; }
+  .tblwrap td, .tblwrap th { padding: 7px 9px; }
+  .pat { padding: 12px 12px; }
+}
+
+/* 個案進展 */
+.trend { margin-top: 12px; }
+.trend-chart svg { width: 100%; max-width: 420px; height: auto; display: block; }
+.trend-svg .t-axis { stroke: var(--line); stroke-width: 1; }
+.trend-svg .t-line { fill: none; stroke: var(--tight); stroke-width: 2; }
+.trend-svg .t-dot { fill: var(--surface); stroke: var(--tight); stroke-width: 2; }
+.trend-svg .t-num { font-size: 11px; fill: var(--ink); text-anchor: middle; font-weight: 600; }
+.trend-svg .t-d { font-size: 10px; fill: var(--ink3); text-anchor: middle; }
+.trend-tl { list-style: none; margin: 10px 0 0; padding: 0; border-left: 2px solid var(--line); }
+.trend-tl li { position: relative; padding: 4px 0 6px 14px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 13.5px; }
+.trend-tl li::before { content: ""; position: absolute; left: -6px; top: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--jade); }
+
+/* 居家運動單 */
+.hx-ov { position: fixed; inset: 0; z-index: 90; background: rgba(20, 28, 26, .45); overflow: auto; padding: 24px 12px; }
+.hx-sheet { max-width: 720px; margin: 0 auto; background: var(--surface); border-radius: 14px; padding: 18px 22px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.hx-sheet h2 { font-family: var(--f-display); margin: 10px 0 4px; }
+.hx-bar { gap: 8px; position: sticky; top: -18px; background: var(--surface); padding: 8px 0; z-index: 2; }
+.hx-sheet .inp { flex: 1 1 160px; max-width: 240px; }
+.hx-list { padding-left: 1.4em; margin: 0 0 10px; }
+.hx-list li { margin: 8px 0; line-height: 1.7; }
+.hx-list li::marker { color: var(--jade); font-weight: 700; }
+.hx-list li.hx-w::marker { color: var(--weak); }
+@media print {
+  body.hx-printing > *:not(.hx-ov) { display: none !important; }
+  body.hx-printing .hx-ov { position: static; background: none; padding: 0; }
+  body.hx-printing .hx-sheet { box-shadow: none; max-width: none; padding: 0; }
+  body.hx-printing .hx-bar { display: none; }
+}
+
+/* 示意圖裡可點的穴位、肌肉名 */
+.kb-fig text.fl { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+.kb-fig text.fl:hover, .kb-fig text.fl:focus { fill: var(--jade); outline: none; }
+.fig-th text.fl { text-decoration: none; }
 </style>
 </head>
 <body>
@@ -1842,9 +2015,9 @@ window.MUSCLES = [
 (function () {
   const N = {
     scm: '副神經（CN XI）、C2–C3', scalene: '頸神經前支（C3–C8）', trap_u: '副神經（筆記：副）', trap_m: '副神經（筆記：副）', trap_l: '副神經（筆記：副）',
-    levator: '肩胛背神經 C3–C5（筆記：肩胛背）', splenius: '頸神經後支', subocc: '枕下神經（C1）', masseter: '三叉神經下頜支', temporalis: '三叉神經下頜支',
+    levator: 'C3–C4 頸神經、肩胛背神經 C5（筆記：肩胛背）', splenius: '頸神經後支', subocc: '枕下神經（C1）', masseter: '三叉神經下頜支', temporalis: '三叉神經下頜支',
     rhomboid: '肩胛背神經 C4–C5（筆記：肩胛背）', supraspinatus: '肩胛上神經 C5–C6（筆記：肩胛上）', infraspinatus: '肩胛上神經 C5–C6（筆記：肩胛上）', teres_minor: '腋神經 C5–C6（筆記：腋）',
-    teres_major: '下肩胛下神經 C5–C7（筆記：肩胛下）', subscap: '上、下肩胛下神經 C5–C7（筆記：肩胛下）', lat: '胸背神經 C6–C8（筆記：胸背）', serratus: '長胸神經 C5–C7（筆記：長胸）',
+    teres_major: '下肩胛下神經 C5–C6，部分 C7（筆記：肩胛下）', subscap: '上、下肩胛下神經 C5–C6，部分 C7（筆記：肩胛下）', lat: '胸背神經 C6–C8（筆記：胸背）', serratus: '長胸神經 C5–C7（筆記：長胸）',
     pec_major: '胸內、外側神經 C5–T1（筆記：胸）', pec_minor: '胸內側神經 C8–T1（筆記：胸）', deltoid: '腋神經 C5–C6（筆記：腋）', biceps: '肌皮神經 C5–C6（筆記：肌皮）', triceps: '橈神經 C6–C8（筆記：橈）',
     brachiorad: '橈神經 C5–C6', forearm_ext: '橈神經／後骨間神經 C6–C8', forearm_flex: '正中神經、尺神經 C6–T1', brachialis: '肌皮神經（外側部另有橈神經）C5–C6', pronator: '正中神經 C6–C7（筆記：正中神經會穿過旋前圓肌）', supinator: '橈神經深支 C5–C6（筆記：橈神經經過旋後肌）',
     erector: '脊神經後支', multifidus: '脊神經後支', ql: 'T12–L4 前支', rectus_abd: '肋間神經 T7–T12', ext_oblique: '肋間神經 T7–T12、肋下神經', int_oblique: 'T7–L1（肋間、髂腹下、髂腹股溝神經）', diaphragm: '膈神經 C3–C5（筆記：膈神經 → 胃脹、打嗝）',
@@ -2605,19 +2778,63 @@ window.MER_NOTES = {
   }
 
   const Assess = {
-    sel: (function (s) { if (window.migrateFindings) return window.migrateFindings(s || {}); const A = window.FINDING_ALIASES || {}; const o = {}; Object.entries(s || {}).forEach(([k, v]) => { o[A[k] || k] = v; }); return o; })(store.get('assess', null) || Object.assign({}, EXAMPLE_ASSESS)), example: !store.get('assess', null), q: '', st: store.get('assess_st', 'cc'), vas: store.get('assess_vas', null), showHow: store.get('assess_how', false), recTab: 'mu', hover: null, quick: store.get('assess_quick', false), quickN: 6,
+    sel: (function (s) { if (window.migrateFindings) return window.migrateFindings(s || {}); const A = window.FINDING_ALIASES || {}; const o = {}; Object.entries(s || {}).forEach(([k, v]) => { o[A[k] || k] = v; }); return o; })(store.get('assess', null) || Object.assign({}, EXAMPLE_ASSESS)), example: !store.get('assess', null), q: '', st: store.get('assess_st', 'cc'), vas: store.get('assess_vas', null), neg: store.get('assess_neg', {}) || {}, before: store.get('assess_before', null), mview: 'chk', showHow: store.get('assess_how', false), recTab: 'mu', hover: null, quick: store.get('assess_quick', false), quickN: 6,
     build(root) {
       const left = h('div', { class: 'card pad as-left' });
       const right = h('div', { class: 'stack', id: 'as-res' });
       this.stepper = h('nav', { class: 'as-steps', 'aria-label': '評估步驟' });
       root.ap(
         h('div', { class: 'sec-h' }, h('h2', null, '客人評估'), h('span', { class: 'muted small' }, '依課堂流程分站：主訴 → 站姿 → 坐姿 → 俯臥 → 仰臥 → 動作測試；右邊即時列出判讀與處理建議')),
-        h('p', { class: 'lead' }, '有左右之分的項目：點一下記「左」、再點「右」、第三下「雙側」、第四下取消；人形圖上的點也可以直接點（點客人左側的點＝左）。判讀是輔助思考的清單，不取代你的手感與醫師診斷。'),
-        this.modeSeg = h('div', { class: 'seg as-mode', role: 'tablist', 'aria-label': '評估方式' }), this.stepper, h('div', { class: 'grid2' }, left, right));
-      this.jump = h('button', { class: 'btn pri jump', onclick: () => right.scrollIntoView({ behavior: 'smooth' }) }, '看判讀結果 ↓');
+        h('details', { class: 'as-help' }, h('summary', null, '怎麼記錄'), h('p', { class: 'lead' }, '有左右之分的項目：點一下記「左」、再點「右」、第三下「雙側」、第四下取消；人形圖上的點也可以直接點（點客人左側的點＝左）。「下一步建議檢查」裡做過但沒有的項目可以按「沒有」，判讀會把它算進去。判讀是輔助思考的清單，不取代你的手感與醫師診斷。')),
+        h('div', { class: 'row as-bar' }, this.modeSeg = h('div', { class: 'seg as-mode', role: 'tablist', 'aria-label': '評估方式' }), this.mseg = h('div', { class: 'seg as-mview', role: 'tablist', 'aria-label': '手機檢視' })),
+        this.stepper, h('div', { class: 'grid2' }, left, right));
+      this.root = root;
+      this.jump = h('button', { class: 'btn pri jump', onclick: () => this.setView('res') }, '看判讀結果');
       root.ap(this.jump);
-      try { new IntersectionObserver((es) => { this.jump.style.visibility = es[0].isIntersecting ? 'hidden' : ''; }).observe(right); } catch (e) { }
       this.left = left; this.right = right; this.renderLeft(); this.renderRight();
+    },
+    // 手機：檢查項目和判讀結果分成兩個檢視，避免一頁捲很長
+    setView(v) {
+      this.mview = v; if (this.root) this.root.classList.toggle('as-show-res', v === 'res'); this.renderMseg();
+      if (window.innerWidth < 900) window.scrollTo({ top: 0 });
+    },
+    renderMseg() {
+      if (!this.mseg) return; const M = clear(this.mseg); const n = (this.last && this.last.top.length) || 0;
+      [['chk', '檢查項目'], ['res', '判讀結果' + (n ? '（' + n + '）' : '')]].forEach(([v, t]) => M.ap(h('button', { role: 'tab', class: this.mview === v ? 'on' : '', 'aria-selected': String(this.mview === v), onclick: () => this.setView(v) }, t)));
+      if (this.jump) { this.jump.textContent = this.mview === 'res' ? '← 回檢查項目' : (n ? '看判讀結果（' + n + '）' : '看判讀結果'); this.jump.onclick = () => this.setView(this.mview === 'res' ? 'chk' : 'res'); }
+    },
+    findingOf(k) { return FIND[k]; },
+    setVal(f, v) { delete this.neg[f.id]; store.set('assess_neg', this.neg); this.sel[f.id] = v; this.changed(); },
+    // 做過檢查、確定沒有：之後不再建議，並降低相關模式的符合程度
+    setNeg(k, on) { if (on) { this.neg[k] = 1; delete this.sel[k]; } else delete this.neg[k]; store.set('assess_neg', this.neg); this.changed(); },
+    // 下一步最值得檢查的項目：在目前排前面的模式裡，挑還沒記錄、最能分辨模式的檢查
+    nextChecks(res, n) {
+      const top = res.top.filter((x) => !x.p.refer).slice(0, 5); if (!top.length) return [];
+      const conf = {}; top.forEach((x, i) => { conf[x.p.id] = (x.adj / Math.sqrt(x.max)) * (1 - i * 0.08); });
+      const cand = {};
+      top.forEach(({ p }) => Object.keys(p.t).forEach((k) => {
+        if (this.sel[k] || this.neg[k] || !FIND[k] || /^(c_|r_)/.test(k)) return; const st = this.stOf(k); if (!st || st.id === 'cc') return;
+        const c = cand[k] || (cand[k] = { k, g: 0, pats: [] }); c.g += p.t[k] * conf[p.id]; c.pats.push(p.name.replace(/（.*?）/g, ''));
+      }));
+      const L = Object.values(cand); L.forEach((c) => { if (c.pats.length >= top.length && top.length > 1) c.g *= 0.55; });
+      L.sort((a, b) => b.g - a.g); const pick = L.slice(0, n); const order = STN.map((st) => st.id);
+      return pick.sort((a, b) => order.indexOf(this.stOf(a.k).id) - order.indexOf(this.stOf(b.k).id));
+    },
+    snapshot() { this.before = { sel: Object.assign({}, this.sel), vas: this.vas, at: Date.now() }; store.set('assess_before', this.before); toast('已記下處理前的狀態；處理後回來重新勾選，就會列出前後比對'); this.renderRight(); },
+    clearBefore() { this.before = null; store.set('assess_before', null); this.renderRight(); },
+    diffBefore() {
+      const B = this.before; if (!B) return null; const lab = (k, v) => FIND[k] ? FIND[k].label + (FIND[k].side && v !== 'B' ? '（' + sideTxt(v) + '）' : '') : null;
+      const gone = [], same = [], added = [];
+      Object.keys(B.sel).forEach((k) => { if (/^(c_|r_)/.test(k)) return; const t = lab(k, B.sel[k]); if (!t) return; (this.sel[k] ? same : gone).push(t); });
+      Object.keys(this.sel).forEach((k) => { if (/^(c_|r_)/.test(k) || B.sel[k]) return; const t = lab(k, this.sel[k]); if (t) added.push(t); });
+      return { gone, same, added, vas0: B.vas, vas1: this.vas, at: B.at };
+    },
+    copySummary() {
+      const S = this.summary(); const d = this.diffBefore(); let t = S.path + '\n\n' + S.assess;
+      if (d && (d.gone.length || d.added.length)) t += '\n\n處理前後：' + (d.vas0 != null && d.vas1 != null ? '疼痛 ' + d.vas0 + ' → ' + d.vas1 + '；' : '') + (d.gone.length ? '已改善：' + d.gone.join('、') + '；' : '') + (d.same.length ? '仍在：' + d.same.join('、') + '；' : '') + (d.added.length ? '新出現：' + d.added.join('、') : '');
+      const done = () => toast('已複製評估摘要');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => toast('無法複製，請手動選取'));
+      else { const ta = h('textarea', { style: { position: 'fixed', opacity: 0 } }); ta.value = t; document.body.ap(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('無法複製'); } ta.remove(); }
     },
     count(st) { let n = 0; st.groups.forEach((g) => g.items.forEach((f) => { if (this.sel[f.id]) n++; })); return n; },
     setQuick(on) { this.quick = on; this.quickN = 6; store.set('assess_quick', on); this.renderLeft(); },
@@ -2665,7 +2882,7 @@ window.MER_NOTES = {
           h('span', { class: 'no' }, i + 1), h('span', { class: 'nm' }, st.name), h('span', { class: 'sub' }, st.sub), n ? h('span', { class: 'cnt' + (red ? ' red' : '') }, n) : null));
       });
     },
-    go(id) { this.st = id; this.q = ''; store.set('assess_st', id); this.renderLeft(); if (window.innerWidth < 900) this.stepper.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    go(id) { this.st = id; this.q = ''; store.set('assess_st', id); if (this.mview === 'res') this.setView('chk'); this.renderLeft(); if (window.innerWidth < 900) this.stepper.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     renderLeft() {
       this.renderSteps();
       const L = clear(this.left);
@@ -2673,8 +2890,8 @@ window.MER_NOTES = {
         this.example ? h('span', { class: 'ex-tag' }, '目前是範例：久坐上班族') : null,
         h('span', { class: 'sp' }),
         h('label', { class: 'small row', style: { gap: '4px' } }, h('input', { type: 'checkbox', checked: this.showHow, onchange: (e) => { this.showHow = e.target.checked; store.set('assess_how', this.showHow); this.renderGroups(); } }), '顯示檢查方法'),
-        h('button', { class: 'btn sm', onclick: () => { this.sel = Object.assign({}, EXAMPLE_ASSESS); this.example = true; this.vas = null; this.persist(); this.renderLeft(); this.renderRight(); } }, '載入範例'),
-        h('button', { class: 'btn sm', onclick: () => { this.sel = {}; this.example = false; this.vas = null; this.persist(); this.renderLeft(); this.renderRight(); } }, '清除全部')));
+        h('button', { class: 'btn sm', onclick: () => { this.sel = Object.assign({}, EXAMPLE_ASSESS); this.neg = {}; store.set('assess_neg', {}); this.example = true; this.vas = null; this.persist(); this.renderLeft(); this.renderRight(); } }, '載入範例'),
+        h('button', { class: 'btn sm', onclick: () => { this.sel = {}; this.neg = {}; store.set('assess_neg', {}); this.example = false; this.vas = null; this.persist(); this.renderLeft(); this.renderRight(); } }, '清除全部')));
       if (this.quick) { this.groupsEl = h('div'); L.ap(this.groupsEl); this.renderQuick(this.groupsEl); return; }
       L.ap(h('input', { class: 'fsearch', id: 'as-q', placeholder: '跨站篩選項目，例如：膝、肩、髂後上棘…', value: this.q, oninput: (e) => { this.q = e.target.value.trim(); this.renderSteps(); this.renderGroups(); } }));
       this.groupsEl = h('div'); L.ap(this.groupsEl); this.renderGroups();
@@ -2762,12 +2979,14 @@ window.MER_NOTES = {
       B.ap(h('div', { class: 'small muted' }, LANDMARK(k).n + (sd !== 'B' ? '（' + sideTxt(sd) + '）' : '') + '：選一項'), h('div', { class: 'chips' }, fs.map((f) => h('button', { class: 'chip sm' + (this.sel[f.id] ? ' on' : ''), onclick: () => { B.hidden = true; this.toggleAt(f, sd); } }, f.label))), h('button', { class: 'link small', onclick: () => (B.hidden = true) }, '關閉'));
     },
     toggleAt(f, sd) {
+      if (this.neg[f.id]) { delete this.neg[f.id]; store.set('assess_neg', this.neg); }
       const v = this.sel[f.id];
       if (!f.side || sd === 'B') { if (v) delete this.sel[f.id]; else this.sel[f.id] = 'B'; }
       else { const o = sd === 'L' ? 'R' : 'L'; const nx = !v ? sd : v === sd ? null : v === 'B' ? o : 'B'; if (nx) this.sel[f.id] = nx; else delete this.sel[f.id]; }
       this.changed();
     },
     toggle(f) {
+      if (this.neg[f.id]) { delete this.neg[f.id]; store.set('assess_neg', this.neg); }
       const v = this.sel[f.id];
       if (!f.side) { if (v) delete this.sel[f.id]; else this.sel[f.id] = 'B'; }
       else { const nx = { undefined: 'L', L: 'R', R: 'B', B: undefined }[v]; if (nx) this.sel[f.id] = nx; else delete this.sel[f.id]; }
@@ -2783,10 +3002,12 @@ window.MER_NOTES = {
       const pats = [];
       window.PATTERNS.forEach((p) => {
         let score = 0, max = 0; const sides = { L: 0, R: 0 }; const hits = [];
-        for (const k in p.t) { max += p.t[k]; if (sel[k]) { score += p.t[k]; hits.push(k); if (sel[k] === 'L') sides.L += p.t[k]; if (sel[k] === 'R') sides.R += p.t[k]; } }
-        if (score >= 3) { const side = sides.L > sides.R ? 'L' : sides.R > sides.L ? 'R' : 'B'; pats.push({ p, score, max, side, hits }); }
+        let minus = 0; const miss = [];
+        for (const k in p.t) { max += p.t[k]; if (sel[k]) { score += p.t[k]; hits.push(k); if (sel[k] === 'L') sides.L += p.t[k]; if (sel[k] === 'R') sides.R += p.t[k]; } else if (this.neg[k]) { minus += p.t[k] * 0.6; miss.push(k); } }
+        const adj = score - minus;
+        if (score >= 3 && adj >= 2) { const side = sides.L > sides.R ? 'L' : sides.R > sides.L ? 'R' : 'B'; pats.push({ p, score, adj, max, side, hits, miss }); }
       });
-      pats.sort((a, b) => b.score / Math.sqrt(b.max) - a.score / Math.sqrt(a.max));
+      pats.sort((a, b) => b.adj / Math.sqrt(b.max) - a.adj / Math.sqrt(a.max));
       const top = pats.slice(0, 7);
       const opp = (s) => (s === 'L' ? 'R' : s === 'R' ? 'L' : 'B');
       const rel = (r, side) => (r === 'both' || r === 'mid' ? 'B' : r === 'same' ? side : opp(side));
@@ -2825,11 +3046,19 @@ window.MER_NOTES = {
     },
     renderRight() {
       const R = clear(this.right); const res = this.compute(); this.last = res; const sel = this.sel;
-      if (this.jump) this.jump.textContent = res.top.length ? '看判讀結果（' + res.top.length + '）↓' : '看判讀結果 ↓';
+      this.renderMseg();
       // 摘要列
       const nAll = Object.keys(sel).length;
       R.ap(h('div', { class: 'card pad as-sum' }, h('div', { class: 'row' }, h('b', null, '已記錄 ' + nAll + ' 項'), this.vas != null ? h('span', { class: 'badge ' + (this.vas >= 7 ? 't' : this.vas >= 4 ? 'y' : 'j') }, '疼痛 ' + this.vas + '/10') : null, h('span', { class: 'sp' }),
-        STN.map((st) => { const n = this.count(st); return n ? h('button', { class: 'chip sm', onclick: () => this.go(st.id) }, st.name + ' ' + n) : null; }))));
+        STN.map((st) => { const n = this.count(st); return n ? h('button', { class: 'chip sm', onclick: () => this.go(st.id) }, st.name + ' ' + n) : null; })),
+        nAll ? h('div', { class: 'row as-acts' }, h('button', { class: 'btn sm', title: '處理前先按這顆；處理後重新勾選，會列出哪些改善、哪些還在', onclick: () => this.snapshot() }, this.before ? '重新記為處理前' : '記為處理前'), h('button', { class: 'btn sm', onclick: () => this.copySummary() }, '複製摘要')) : null));
+      const df = this.diffBefore();
+      if (df) R.ap(h('div', { class: 'card pad as-diff' }, h('div', { class: 'res-h' }, h('h3', null, '處理前後比對'), h('span', { class: 'sp' }), h('button', { class: 'link small', onclick: () => this.clearBefore() }, '清除')),
+        df.vas0 != null && df.vas1 != null ? h('p', { class: 'small', style: { margin: '0 0 6px' } }, '疼痛：', h('b', null, df.vas0 + ' → ' + df.vas1), df.vas1 < df.vas0 ? '（下降 ' + (df.vas0 - df.vas1) + '）' : df.vas1 > df.vas0 ? '（上升，注意是否處理過重）' : '（沒變）') : null,
+        !df.gone.length && !df.added.length ? h('p', { class: 'small muted', style: { margin: 0 } }, '處理後請回到各站重新檢查：已經改善的項目再點一下取消。這裡會列出哪些改善了、哪些還在。目前和處理前相同（' + df.same.length + ' 項）。') : null,
+        df.gone.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge j' }, '已改善 ' + df.gone.length), h('span', { class: 'small' }, df.gone.join('、'))) : null,
+        (df.gone.length || df.added.length) && df.same.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge y' }, '仍在 ' + df.same.length), h('span', { class: 'small' }, df.same.join('、'))) : null,
+        df.added.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge t' }, '新出現 ' + df.added.length), h('span', { class: 'small' }, df.added.join('、'))) : null));
       if (res.red.length) {
         const flags = res.red.map((k) => (FIND[k] ? FIND[k].label : (window.PATTERNS.find((p) => p.id === k) || {}).name)).filter(Boolean);
         R.ap(h('div', { class: 'alert' }, h('b', null, '先確認安全：'), flags.join('、'), '。這些情況建議先轉介醫師檢查，推拿只做周邊放鬆，避免局部重壓、扳動。'));
@@ -2839,12 +3068,21 @@ window.MER_NOTES = {
       const tri = sel.t_muscle ? ['肌肉', '主動收縮會痛、被動（你幫他動）不痛 → 以肌肉放鬆為主。'] : sel.t_joint ? ['骨／關節或沾黏', '主動、被動都動不到位且會痛 → 關節或骨頭問題，也可能是慢性發炎沾黏（五十肩、肌腱炎）；先找角度、評估骨盆／脊椎位置，再處理周邊肌肉；外傷後要排除骨折。'] : sel.t_nerve ? ['神經', '主動不足卻不痛、被動可動 → 神經問題（如中風、神經損傷），不屬推拿處理範圍，請轉介。'] : null;
       if (tri) R.ap(h('div', { class: 'card pad' }, h('div', { class: 'eyebrow' }, '三分法（課堂 0727-2）'), h('div', null, h('b', null, '傾向「' + tri[0] + '」問題：'), tri[1])));
       if (!res.top.length) { R.ap(h('div', { class: 'empty' }, '從主訴開始，依序在各站勾選觀察與觸診結果；符合的模式、建議處理的肌肉、經筋、穴位、骨頭與手法會出現在這裡。')); return; }
+      // 下一步建議檢查
+      const nx = this.nextChecks(res, 5); const negs = Object.keys(this.neg).filter((k) => FIND[k]);
+      if (nx.length || negs.length) R.ap(h('div', { class: 'card pad as-next' }, h('div', { class: 'res-h' }, h('h3', null, '下一步建議檢查'), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, '最能分辨下面幾個可能模式')),
+        nx.length ? h('div', { class: 'as-rows' }, nx.map((c) => { const f = FIND[c.k]; const st = this.stOf(c.k);
+          return h('div', { class: 'nx-row' }, h('div', { class: 'nx-t' }, h('span', { class: 'badge' }, st.name), h('b', null, f.label), h('span', { class: 'small muted' }, '支持：' + [...new Set(c.pats)].slice(0, 2).join('、'))),
+            f.how ? h('div', { class: 'small muted nx-how' }, f.how) : f.lm ? h('div', { class: 'small muted nx-how' }, '觸診位置：' + LANDMARK(f.lm).n) : null,
+            h('div', { class: 'row nx-btn' }, f.side ? [['L', '左'], ['R', '右'], ['B', '雙側']].map(([v, t]) => h('button', { class: 'btn sm pri', onclick: () => this.setVal(f, v) }, (f.sideLabel || '') + t)) : h('button', { class: 'btn sm pri', onclick: () => this.setVal(f, 'B') }, '有'), h('button', { class: 'btn sm', onclick: () => this.setNeg(c.k, true) }, '沒有'), h('button', { class: 'link small', onclick: () => this.go(st.id) }, '到「' + st.name + '」站'))); })) : h('p', { class: 'small muted', style: { margin: 0 } }, '排前面的模式裡，關鍵檢查都做過了。'),
+        negs.length ? h('div', { class: 'nx-neg' }, h('span', { class: 'small muted' }, '已檢查、沒有：'), negs.map((k) => h('button', { class: 'chip sm', title: '點一下取消「沒有」', onclick: () => this.setNeg(k, false) }, FIND[k].label, ' ✕'))) : null));
       // 模式
       R.ap(h('div', { class: 'card pad' },
         h('div', { class: 'res-h' }, h('h3', null, '可能的模式'), h('span', { class: 'sp' }), h('span', { class: 'count' }, res.top.length + ' 項')),
-        h('div', { class: 'stack' }, res.top.map(({ p, score, max, side, hits }) => h('div', { class: 'pat' },
-          h('div', { class: 'pat-h' }, h('h4', null, p.name), side !== 'B' ? sideBadge(side) : null, p.refer ? h('span', { class: 'badge y' }, '建議轉介') : null, h('span', { class: 'sp' }),
-            h('span', { class: 'meter', title: '符合程度' }, h('i', { style: { width: Math.min(100, (score / Math.min(max, 9)) * 100) + '%' } }))),
+        h('div', { class: 'stack' }, res.top.map(({ p, score, adj, max, side, hits, miss }, pi) => h('details', { class: 'pat', open: pi < (window.innerWidth < 900 ? 1 : 2) },
+          h('summary', { class: 'pat-h' }, h('h4', null, p.name), side !== 'B' ? sideBadge(side) : null, p.refer ? h('span', { class: 'badge y' }, '建議轉介') : null, h('span', { class: 'sp' }),
+            h('span', { class: 'small muted pat-n' }, '符合 ' + hits.length + ' 項' + (miss.length ? '、排除 ' + miss.length + ' 項' : '')),
+            h('span', { class: 'meter', title: '符合程度' }, h('i', { style: { width: Math.max(6, Math.min(100, (adj / Math.min(max, 9)) * 100)) + '%' } }))),
           h('p', { class: 'small', style: { margin: '6px 0' } }, p.desc),
           h('div', { class: 'chips', style: { gap: '4px' } }, hits.map((k) => FIND[k] ? h('span', { class: 'chip sm ev' }, h('span', { class: 'muted' }, (FIND[k].stName || '') + '・'), FIND[k].label, sel[k] && FIND[k].side && sel[k] !== 'B' ? '（' + sideTxt(sel[k]) + '）' : '') : null)),
           p.tech ? h('p', { class: 'small', style: { margin: '6px 0 0' } }, h('b', null, '處理思路：'), p.tech) : null,
@@ -2861,10 +3099,13 @@ window.MER_NOTES = {
       this.renderRec(body, res);
       // 處理順序
       R.ap(this.planCard(res));
+      const rd = this.reading(res); if (rd.length) R.ap(h('div', { class: 'card pad' }, h('div', { class: 'res-h' }, h('h3', null, '延伸閱讀'), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, '依判讀到的部位挑選')),
+        h('div', { class: 'chips' }, rd.map(([id, kind]) => h('button', { class: 'chip', onclick: () => KB.open(id) }, h('span', { class: 'badge ' + (kind === '比較' ? 'j' : kind === '症狀' ? 'y' : '') }, kind), KB.title(id).replace(/的各家觀點比較.*$/, '：各家觀點比較').replace(/^從症狀找原因：/, ''))))));
       R.ap(h('div', { class: 'row' },
         h('button', { class: 'btn pri', onclick: () => { V3.showTension(this.tensionMap(res)); } }, '在 3D 顯示緊／弱肌肉'),
         h('button', { class: 'btn', onclick: () => Chain.highlight(res.regions) }, '看連帶影響圖'),
         h('button', { class: 'btn', onclick: () => Cases.fromAssess(), title: '把這次評估結果存成個案的就診紀錄' }, '存到個案紀錄'),
+        h('button', { class: 'btn', onclick: () => this.homeSheet(), title: '依判讀結果整理給客人帶回家的伸展與強化動作，可列印或複製' }, '居家運動單'),
         h('button', { class: 'btn', onclick: () => Ask.fromAssess(), title: '把目前的評估結果交給 AI 整理成評估與處理建議' }, '問 AI 這個評估')));
       const edges = window.CHAIN_EDGES.filter((e) => res.regions.includes(e.a));
       R.ap(h('div', { class: 'card pad' }, h('div', { class: 'res-h' }, h('h3', null, '可能連帶影響的部位')),
@@ -2914,6 +3155,45 @@ window.MER_NOTES = {
         B.ap(h('p', { class: 'small muted', style: { marginTop: '6px' } }, '風險「高」的手法本站不建議自行操作；步驟頁提供安全的替代做法。'));
       }
     },
+    // 居家運動單：偏緊的做伸展、被拉長的做強化；給客人看的白話版，可列印、複製
+    homeItems(res) {
+      const HX = window.HOMEX || {}; const st = [], wk = []; const seen = new Set();
+      res.tight.forEach((o) => { const x = HX[o.id]; if (x && x.s && !seen.has('s' + o.id) && st.length < 5) { seen.add('s' + o.id); st.push({ id: o.id, side: o.side, t: x.s, n: x.n }); } });
+      res.weak.forEach((o) => { const x = HX[o.id]; if (x && x.w && !seen.has('w' + o.id) && wk.length < 4) { seen.add('w' + o.id); wk.push({ id: o.id, side: o.side, t: x.w, n: x.n }); } });
+      if (wk.length < 2) res.tight.forEach((o) => { const x = HX[o.id]; if (x && x.w && !seen.has('w' + o.id) && wk.length < 3 && /glute|trap_l|serratus|multifidus|subocc|vastus_med|rectus_abd|erector/.test(o.id)) { seen.add('w' + o.id); wk.push({ id: o.id, side: o.side, t: x.w, n: x.n }); } });
+      return { st, wk };
+    },
+    homeSheet() {
+      const res = this.last || this.compute(); const { st, wk } = this.homeItems(res);
+      if (!st.length && !wk.length) { toast('先記錄檢查結果，判讀出偏緊或被拉長的肌肉後才能產生運動單'); return; }
+      const nm = (o) => MU[o.id].name.replace(/（.*?）/g, '') + (o.side && o.side !== 'B' ? '（' + sideTxt(o.side) + '側）' : '');
+      const name = h('input', { class: 'inp', placeholder: '客人稱呼（可留空）', 'aria-label': '客人稱呼' });
+      const txt = () => ['居家運動單　' + today() + (name.value ? '　' + name.value : ''), '', '【伸展】每個動作 2–3 次，早晚各一輪；有拉到、不痛', ...st.map((x, i) => (i + 1) + '. ' + nm(x) + '：' + x.t + (x.n ? '（注意：' + x.n + '）' : '')), '', wk.length ? '【強化】隔天做一次，動作做對比次數重要' : '', ...wk.map((x, i) => (i + 1) + '. ' + nm(x) + '：' + x.t + (x.n ? '（注意：' + x.n + '）' : '')), '', '出現麻、刺痛、頭暈或疼痛加劇就停止，下次回診告訴治療師。'].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+      const sec = (title, L, cls) => L.length ? h('section', null, h('h4', { class: 'ph' }, title), h('ol', { class: 'hx-list' }, L.map((x) => h('li', { class: cls }, h('b', null, nm(x)), h('div', null, x.t), x.n ? h('div', { class: 'small muted' }, '注意：' + x.n) : null)))) : null;
+      const ov = h('div', { class: 'hx-ov', role: 'dialog', 'aria-label': '居家運動單' });
+      const close = () => { ov.remove(); document.body.classList.remove('hx-printing'); };
+      ov.ap(h('div', { class: 'hx-sheet' },
+        h('div', { class: 'row hx-bar' }, h('button', { class: 'btn pri', onclick: () => { document.body.classList.add('hx-printing'); window.print(); setTimeout(() => document.body.classList.remove('hx-printing'), 500); } }, '列印／存 PDF'),
+          h('button', { class: 'btn', onclick: () => { const t = txt(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('已複製，可以貼到 LINE 傳給客人'), () => toast('無法複製')); } }, '複製文字'), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: close }, '關閉')),
+        h('h2', null, '居家運動單'), h('div', { class: 'row small muted' }, h('span', null, today()), name),
+        h('p', { class: 'small' }, '伸展每個動作 2–3 次、早晚各一輪，拉到有感覺但不痛；強化隔天做一次，動作做對比次數重要。'),
+        sec('伸展（放鬆偏緊的肌肉）', st, 'hx-s'), sec('強化（喚醒被拉長、無力的肌肉）', wk, 'hx-w'),
+        h('p', { class: 'kb-conflict' }, '出現麻、刺痛、頭暈或疼痛加劇就停止，下次回診告訴治療師。'),
+        h('p', { class: 'small muted' }, '依本次評估自動整理，動作參考 Kendall、Janda、McGill、Sahrmann、Travell 的常見做法；請依課堂老師與治療師指導調整。')));
+      document.body.ap(ov);
+    },
+    // 依判讀到的部位，帶出症狀導覽、各家比較與關節力學條目
+    reading(res) {
+      const M = { lspine: [['sx-lowback', '症狀'], ['ax-compare-lowback', '比較'], ['ax-compare-core', '比較'], ['ax-compare-disc', '比較'], ['jt-lspine', '關節']], sacrum: [['ax-compare-pelvis', '比較'], ['jt-si', '關節']], pelvis: [['ax-compare-pelvis', '比較'], ['ax-compare-lowback', '比較']], pubis: [['jt-pubic', '關節']],
+        hip: [['sx-hip', '症狀'], ['ax-compare-hip-groin', '比較'], ['ax-compare-sciatica', '比較'], ['jt-hip', '關節']], knee: [['sx-knee', '症狀'], ['ax-compare-knee', '比較'], ['jt-knee', '關節']], ankle: [['sx-ankle', '症狀'], ['ax-compare-ankle-sprain', '比較'], ['ax-compare-heel-foot', '比較']], foot: [['sx-heel', '症狀'], ['ax-compare-heel-foot', '比較']],
+        cspine: [['sx-neck', '症狀'], ['ax-compare-neck', '比較'], ['ax-compare-armnumb', '比較']], occ: [['sx-headache', '症狀'], ['ax-compare-headache', '比較'], ['jt-occ', '關節']], head: [['sx-headache', '症狀'], ['ax-compare-headache', '比較']],
+        shoulder: [['sx-shoulder', '症狀'], ['ax-compare-shoulder', '比較'], ['jt-gh', '關節']], scap: [['ax-compare-shoulder', '比較']], elbow: [['sx-elbow', '症狀'], ['ax-compare-elbow-wrist', '比較']], wrist: [['sx-wrist', '症狀'], ['ax-compare-elbow-wrist', '比較']],
+        tspine: [['ax-compare-scoliosis', '比較'], ['jt-tspine', '關節']], diaphragm: [['tp-diaphragm', '肌肉']] };
+      const out = []; const seen = new Set(); const score = {};
+      res.top.forEach(({ p, adj }) => (p.region || []).forEach((r) => { score[r] = (score[r] || 0) + adj; }));
+      Object.keys(score).sort((a, b) => score[b] - score[a]).forEach((r) => (M[r] || []).forEach(([id, kind]) => { if (!seen.has(id) && KB.has(id)) { seen.add(id); out.push([id, kind]); } }));
+      return out.slice(0, 8);
+    },
     planCard(res) {
       const steps = [];
       if (res.red.length) steps.push(['安全', '有警訊項目：先轉介，確認前只做遠端與周邊的輕柔放鬆。']);
@@ -2947,7 +3227,10 @@ window.MER_NOTES = {
       if (res.bones.length) lines.push('骨頭／關節：' + res.bones.slice(0, 4).map((b) => DET.bn[b.id].name.replace(/（.*/, '') + (b.side !== 'B' ? '（' + sideTxt(b.side) + '）' : '')).join('、'));
       if (res.techs.length) lines.push('手法：' + res.techs.slice(0, 4).map((t) => TQ[t.id].name).join('、'));
       if (res.red.length) lines.push('需注意：' + res.red.map((k) => (FIND[k] ? FIND[k].label : '')).filter(Boolean).join('、'));
-      return { path: byStation.join('\n'), assess: lines.join('\n') };
+      const ng = Object.keys(this.neg).filter((k) => FIND[k]).map((k) => FIND[k].label); if (ng.length) byStation.push('已檢查、沒有：' + ng.join('、'));
+      // 結構化快照：存進個案，回診時可以和上次比
+      const snap = { sel: Object.assign({}, sel), neg: Object.keys(this.neg), vas: this.vas, top: res.top.slice(0, 3).map(({ p, adj, side }) => ({ id: p.id, n: p.name, s: side, a: Math.round(adj * 10) / 10 })), tight: res.tight.slice(0, 6).map((o) => o.id), weak: res.weak.slice(0, 4).map((o) => o.id), at: Date.now() };
+      return { path: byStation.join('\n'), assess: lines.join('\n'), snap };
     },
     tensionMap(res) {
       const st = {}; const lv = (s, max) => Math.min(1, s / max);
@@ -3940,6 +4223,25 @@ window.MER_NOTES = {
     if (r && /pdf\.html#/.test(r.href)) { r.href += '&bk=' + encodeURIComponent(k); try { localStorage.setItem('tn-cites-' + k, JSON.stringify(bookCites(k).slice(0, 400))); } catch (e) { /* 存不下就略過 */ } } if (r) { if (win) win.location.href = r.href; else window.open(r.href, '_blank'); if (r.note) toast(r.note); return; }
     if (win) win.close(); toast('還沒設定「' + b.name + '」的 PDF，請到知識庫 📖 連結本機資料夾或貼上網址'); KB.selId = '__pdf'; KB.editing = null; showTab('kb'); KB.renderDetail();
   }
+  // 示意圖互動化：圖裡寫到的穴位名、肌肉名變成可點的連結（點了開穴位或肌肉卡）
+  const FIGNAME = (() => { let M = null; return () => { if (M) return M; M = {};
+    (window.POINTS || []).forEach((p) => { if (p.name && p.name.length >= 2) M[p.name] = 'pt:' + p.id; });
+    (window.MUSCLES || []).forEach((m) => { String(m.name).replace(/（.*?）/g, '').split('／').forEach((n) => { n = n.trim(); if (n.length >= 2 && !M[n]) M[n] = 'mu:' + m.id; }); });
+    return M; }; })();
+  const FIGLINK = {};
+  function figLinked(id) {
+    if (FIGLINK[id]) return FIGLINK[id]; const F = (window.KB_FIGS || {})[id]; if (!F) return '';
+    const M = FIGNAME(); let first = true;
+    const out = String(F.svg).replace(/<text([^>]*)>([^<]{2,24})<\/text>/g, (m0, at, tx) => {
+      if (first) { first = false; return m0; } // 第一個 text 是圖的標題
+      const key = tx.replace(/^[①-⑩\d.\s]+/, '').replace(/[（(].*$/, '').replace(/[：:].*$/, '').trim(); const go = M[key];
+      if (!go || !KB.has(go)) return m0;
+      return '<text' + at.replace(/class="([^"]*)"/, 'class="$1 fl"').replace(/^(?![^>]*class=)/, ' class="fl"') + ' data-go="' + go + '" role="link" tabindex="0">' + tx + '<title>開啟「' + key + '」</title></text>';
+    });
+    return (FIGLINK[id] = out);
+  }
+  document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('text[data-go]'); if (!t) return; e.stopPropagation(); e.preventDefault(); const ov = t.closest('.fig-full'); if (ov) { ov.remove(); document.body.style.overflow = ''; } KB.open(t.dataset.go); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const t = e.target.closest && e.target.closest('text[data-go]'); if (t) { e.preventDefault(); KB.open(t.dataset.go); } });
   // 點示意圖 → 全螢幕放大（手機上可捲動、放大縮小）
   function figFull(svg, cap) {
     const ov = h('div', { class: 'kb-fig fig-full', role: 'dialog', 'aria-label': '放大的示意圖' }); ov.innerHTML = svg; const sv = ov.querySelector('svg'); let w = Math.max(900, window.innerWidth * 1.6);
@@ -3958,8 +4260,8 @@ window.MER_NOTES = {
     build(root) {
       root.ap(h('div', { class: 'sec-h' }, h('h2', null, '知識庫'), h('span', { class: 'muted small', id: 'kb-count' })));
       const search = h('input', { class: 'kb-search', id: 'kb-q', placeholder: '搜尋知識點、肌肉、穴位、經筋、逐字稿…（例如：薦椎、梨狀肌、跑者膝、風池）', value: this.q, oninput: (e) => { this.q = e.target.value.trim(); this.lim = 40; if (this.isM()) this.mview('list'); this.renderList(); } });
-      this.addBtn = h('button', { class: 'btn pri', onclick: () => this.edit(null) }, '＋ 新增知識');
-      root.ap(h('div', { class: 'kb-top' }, search, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, '🩺 症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', 'aria-label': '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, '📖 PDF'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, '🖼 示意圖'), this.addBtn));
+      this.addBtn = h('button', { class: 'btn pri', onclick: () => this.edit(null) }, '＋ 新增');
+      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), this.addBtn)));
       this.root = root; this.filters = h('div', { class: 'kb-filters m-hide' }); this.subf = h('div', { class: 'kb-filters sub' });
       // 手機：篩選收合成一顆按鈕，避免清單被推到很下面
       this.fbtn = h('button', { class: 'btn kb-fbtn', 'aria-expanded': 'false', onclick: () => { const on = this.filters.classList.toggle('m-hide'); this.fbtn.setAttribute('aria-expanded', on ? 'false' : 'true'); this.fbtnLabel(); } });
@@ -3983,7 +4285,7 @@ window.MER_NOTES = {
       return s;
     },
     refresh() {
-      this.addBtn.textContent = Auth.canPublish() ? '＋ 新增知識' : '＋ 投稿新知識';
+      this.addBtn.textContent = Auth.canPublish() ? '＋ 新增' : '＋ 投稿';
       if (!this.sources().includes(this.src)) this.src = '全部';
       this.renderFilters(); this.renderList(); if (!this.editing) this.renderDetail();
     },
@@ -4101,23 +4403,23 @@ window.MER_NOTES = {
       const lines = String(text).split('\n'); let html = ''; let inList = false; let tbl = [];
       const inline = (s) => pdfPg(esc(s)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[\[([mpsrk]):([\w-]+)\]\]/g, (m0, k, id) => {
         if (k === 'm' && !MU[id] && MUX[id]) { k = 'k'; id = 'mx-' + id; }
-        const name = k === 'm' ? (MU[id] || {}).name : k === 'p' ? (PT[id] || {}).name : k === 's' ? (SIN[id] || {}).name : k === 'k' ? this.title(id) : (NODE[id] || {}).name; return name ? `<button class="link ref" data-k="${k}" data-id="${id}">${esc(name)}</button>` : (k === 'k' ? id : m0); });
+        const name = k === 'm' ? (MU[id] || {}).name : k === 'p' ? (PT[id] || {}).name : k === 's' ? (SIN[id] || {}).name : k === 'k' ? this.title(id) : (NODE[id] || {}).name; return name ? `<a class="link ref" role="button" href="#" data-k="${k}" data-id="${id}">${esc(name)}</a>` : (k === 'k' ? id : m0); });
       const flushT = () => { if (!tbl.length) return; html += '<div class="tblwrap"><table>' + tbl.map((r, i) => '<tr>' + r.map((c) => (i === 0 ? '<th>' : '<td>') + inline(c.trim()) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table></div>'; tbl = []; };
       lines.forEach((ln) => {
         const fm = /^\s*\[\[fig:([\w-]+)\]\]\s*$/.exec(ln);
-        if (fm) { flushT(); if (inList) { html += '</ul>'; inList = false; } const F = (window.KB_FIGS || {})[fm[1]]; if (F) html += '<figure class="kb-fig" data-fig="' + fm[1] + '">' + F.svg + '<span class="fig-zoom-hint">點圖可全螢幕放大；也可左右滑動看全圖</span>' + (F.cap ? '<figcaption>' + esc(F.cap) + '</figcaption>' : '') + '</figure>'; return; }
+        if (fm) { flushT(); if (inList) { html += '</ul>'; inList = false; } const F = (window.KB_FIGS || {})[fm[1]]; if (F) html += '<figure class="kb-fig" data-fig="' + fm[1] + '">' + figLinked(fm[1]) + '<span class="fig-zoom-hint">點圖可全螢幕放大；也可左右滑動看全圖</span>' + (F.cap ? '<figcaption>' + esc(F.cap) + '</figcaption>' : '') + '</figure>'; return; }
         if (/^\|.*\|$/.test(ln.trim())) { if (inList) { html += '</ul>'; inList = false; } const cells = ln.trim().slice(1, -1).split('|'); if (!cells.every((c) => /^\s*-+\s*$/.test(c))) tbl.push(cells); return; } else flushT();
         if (/^\s*[-•]\s+/.test(ln)) { if (!inList) { html += '<ul>'; inList = true; } html += '<li>' + inline(ln.replace(/^\s*[-•]\s+/, '')) + '</li>'; return; }
         if (inList) { html += '</ul>'; inList = false; }
         if (/^!!\s/.test(ln)) { if (inList) { html += '</ul>'; inList = false; } html += '<div class="kb-conflict">' + inline(ln.replace(/^!!\s/, '')) + '</div>'; return; }
-        if (/^###?\s/.test(ln)) { html += '<p><strong>' + inline(ln.replace(/^###?\s/, '')) + '</strong></p>'; return; }
+        if (/^###?\s/.test(ln)) { html += '<h4 class="ph">' + inline(ln.replace(/^###?\s/, '')) + '</h4>'; return; }
         if (ln.trim()) html += '<p>' + inline(ln) + '</p>';
       });
       flushT(); if (inList) html += '</ul>';
       return html;
     },
     bindRefs(root) {
-      root.querySelectorAll('button.ref').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.k, id = b.dataset.id; if (k === 'm') V3.focusMuscle(id); else if (k === 'p') V3.focusPoint(id); else if (k === 's') V3.focusSinew(id); else if (k === 'k') KB.open(id); else Chain.highlight([id], id); }));
+      root.querySelectorAll('.ref[data-k]').forEach((b) => b.addEventListener('click', (ev) => { ev.preventDefault(); const k = b.dataset.k, id = b.dataset.id; if (k === 'm') V3.focusMuscle(id); else if (k === 'p') V3.focusPoint(id); else if (k === 's') V3.focusSinew(id); else if (k === 'k') KB.open(id); else Chain.highlight([id], id); }));
     },
     figUses() {
       if (this._figUses) return this._figUses; const U = {};
@@ -4143,16 +4445,62 @@ window.MER_NOTES = {
       q.oninput = () => { st.q = q.value; st.lim = 0; draw(); };
       D.ap(q, chips);
       if (st.sel && F[st.sel]) {
-        const k = st.sel; const big = h('figure', { class: 'kb-fig fig-big', 'data-fig': k }); big.innerHTML = F[k].svg; big.ap(h('figcaption', null, F[k].cap));
+        const k = st.sel; const big = h('figure', { class: 'kb-fig fig-big', 'data-fig': k }); big.innerHTML = figLinked(k); big.ap(h('figcaption', null, F[k].cap));
         D.ap(big, h('div', { class: 'eyebrow' }, '用到這張圖的條目'), h('div', { class: 'chips' }, (U[k] || []).map((id) => h('button', { class: 'chip sm', onclick: () => this.open(id) }, this.title(id) || id)).concat((U[k] || []).length ? [] : [h('span', { class: 'muted small' }, '（只用在手法說明裡）')])),
           h('button', { class: 'btn sm', style: { margin: '8px 0 14px' }, onclick: () => { st.sel = null; this.renderDetail(); } }, '收起'));
       }
       D.ap(grid); draw();
     },
+    // 離線包：確認網站本體已存在這台裝置，並可選擇把參考書 PDF 一起下載（雲端硬碟連結）
+    async offlinePage(D) {
+      D.ap(h('div', { class: 'eyebrow' }, '設定'), h('h3', null, '離線包：沒有網路也能用'),
+        h('p', { class: 'small' }, '網站本體（課程內容、知識庫、示意圖、3D 模型）打開過一次就會自動存在這台裝置。這裡可以確認存好了沒有，並把常用的參考書 PDF 也一起下載，到教室沒網路時一樣能開到指定頁。'));
+      const st = h('div', { class: 'card pad' }, h('p', { class: 'small muted', style: { margin: 0 } }, '檢查中…')); D.ap(st);
+      const fmt = (b) => (b > 1 << 30 ? (b / (1 << 30)).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB');
+      const check = async () => {
+        let core = 0, pdfs = 0, est = null, persisted = null;
+        try { for (const k of await caches.keys()) { const c = await caches.open(k); const n = (await c.keys()).length; if (k.startsWith('tn-core-')) core += n; if (k === 'tn-pdf') pdfs = n; } } catch (e) { }
+        try { est = await navigator.storage.estimate(); persisted = await navigator.storage.persisted(); } catch (e) { }
+        clear(st).ap(h('div', { class: 'diff-row' }, h('span', { class: 'badge ' + (core ? 'j' : 'y') }, core ? '網站本體已存' : '還沒存好'), h('span', { class: 'small' }, core ? '共 ' + core + ' 個檔案（課程內容、示意圖、3D 模型）' : '請保持網路、重新整理一次')),
+          h('div', { class: 'diff-row' }, h('span', { class: 'badge' }, 'PDF'), h('span', { class: 'small' }, pdfs ? '已下載 ' + pdfs + ' 本參考書' : '還沒有下載參考書')),
+          est ? h('div', { class: 'diff-row' }, h('span', { class: 'badge' }, '空間'), h('span', { class: 'small' }, '已用 ' + fmt(est.usage || 0) + '／可用約 ' + fmt(est.quota || 0))) : null,
+          h('div', { class: 'diff-row' }, h('span', { class: 'badge ' + (persisted ? 'j' : 'y') }, persisted ? '不會被清掉' : '可能被清掉'), h('span', { class: 'small' }, persisted ? '瀏覽器已同意長期保存' : '空間不足時瀏覽器可能清掉離線資料；按下面「下載離線包」會請求長期保存')));
+      };
+      check();
+      const prog = h('p', { class: 'small', 'aria-live': 'polite' });
+      const books = BOOKPDF.map((b) => { const u = PDFCFG.url(b.k); const m = u && (u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/) || u.match(/docs\.google\.com\/[^?]*\/d\/([\w-]+)/)); return m ? { b, id: m[1] } : null; }).filter(Boolean);
+      const picks = {}; books.forEach((x) => { picks[x.b.k] = !!x.b.pd; });
+      const run = async () => {
+        try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { }
+        prog.textContent = '更新網站本體…';
+        try { const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg) await reg.update(); } catch (e) { }
+        const key = PDFCFG.apiKey(); const L = books.filter((x) => picks[x.b.k]);
+        if (L.length && !key) { prog.textContent = '管理員還沒設定 Google API 金鑰，無法下載 PDF。'; return; }
+        const c = await caches.open('tn-pdf');
+        for (let i = 0; i < L.length; i++) {
+          const { b, id } = L[i];
+          try {
+            const m = await fetch('https://www.googleapis.com/drive/v3/files/' + id + '?fields=size,md5Checksum&supportsAllDrives=true&key=' + encodeURIComponent(key)).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+            const ck = 'https://tn-pdf.local/' + id + '/' + (m.md5Checksum || m.size);
+            if (await c.match(ck)) { prog.textContent = '（' + (i + 1) + '/' + L.length + '）' + b.name + ' 已經下載過'; continue; }
+            const size = +m.size, CH = 8 << 20, N = Math.ceil(size / CH), parts = new Array(N); let next = 0, done = 0;
+            const url = 'https://www.googleapis.com/drive/v3/files/' + id + '?alt=media&key=' + encodeURIComponent(key);
+            const one = async () => { while (next < N) { const j = next++; const r = await fetch(url, { headers: { Range: 'bytes=' + j * CH + '-' + (Math.min(size, (j + 1) * CH) - 1) } }); if (!r.ok) throw new Error('HTTP ' + r.status); const ab = await r.arrayBuffer(); parts[j] = new Uint8Array(ab); done += ab.byteLength; prog.textContent = '（' + (i + 1) + '/' + L.length + '）' + b.name + '：' + Math.round(done / size * 100) + '%（' + fmt(done) + ' / ' + fmt(size) + '）'; } };
+            await Promise.all([one(), one(), one(), one()]);
+            await c.put(ck, new Response(new Blob(parts, { type: 'application/pdf' }), { headers: { 'Content-Type': 'application/pdf' } }));
+          } catch (e) { prog.textContent = b.name + ' 下載失敗（' + (e.message || e) + '）；Google 限流時過一陣子再試。'; return; }
+        }
+        prog.textContent = L.length ? '完成：' + L.length + ' 本參考書已存在這台裝置。' : '網站本體已更新。'; check();
+      };
+      D.ap(h('h4', { class: 'ph' }, '一起下載的參考書'),
+        books.length ? h('div', { class: 'stack', style: { gap: '4px' } }, books.map((x) => h('label', { class: 'row small', style: { gap: '8px' } }, h('input', { type: 'checkbox', checked: picks[x.b.k], onchange: (e) => (picks[x.b.k] = e.target.checked) }), x.b.name, x.b.pd ? h('span', { class: 'badge j' }, '古籍・全站共用') : h('span', { class: 'badge' }, '你的連結')))) : h('p', { class: 'small muted' }, '還沒有設定雲端硬碟的參考書連結（到「參考書」頁設定）。'),
+        h('p', { class: 'small muted' }, '掃描書一本約 10–300 MB，請在 Wi-Fi 下載。已下載的書，開頁碼時會直接從這台裝置讀取。'),
+        h('div', { class: 'row', style: { gap: '8px', margin: '8px 0' } }, h('button', { class: 'btn pri', onclick: run }, '下載離線包'), h('button', { class: 'btn', onclick: () => this.open('__pdf') }, '參考書連結設定')), prog);
+    },
     async pdfSettings(D) {
       await PDFCFG.load(true);
       const cfg = PDFCFG.get(); const sh = PDFCFG.shared(); const names = PDFLOCAL.ok ? await PDFLOCAL.known() : {}; const hasDir = PDFLOCAL.ok && !!(await PDFLOCAL.get('dir'));
-      D.ap(h('div', { class: 'eyebrow' }, '設定'), h('h3', null, '參考書 PDF：頁碼一鍵開到那一頁'),
+      D.ap(h('div', { class: 'row' }, h('div', { class: 'eyebrow' }, '設定'), h('span', { class: 'sp' }), h('button', { class: 'btn sm', onclick: () => this.open('__offline') }, '離線包')), h('h3', null, '參考書 PDF：頁碼一鍵開到那一頁'),
         h('ol', { class: 'small' },
           h('li', null, h('b', null, '雲端連結（建議）：'), '把 PDF 放在自己的 Dropbox 或 OneDrive，複製「分享連結」貼到下面。登入後會同步到你的帳號，換手機、電腦都能用；只有你自己看得到。Google 雲端硬碟：分享設為「知道連結的任何人都能查看」，網站會用內建檢視器跳頁；Dropbox 也可以。'),
           h('li', null, h('b', null, '本機資料夾（電腦 Chrome／Edge）：'), '選電腦裡的參考資料夾，依檔名自動配對。'),
@@ -4215,6 +4563,7 @@ window.MER_NOTES = {
       if (this.editing) { this.renderForm(D); return; }
       if (this.selId === '__pdf') { this.pdfSettings(D); return; }
       if (this.selId === '__figs') { this.figGallery(D); return; }
+      if (this.selId === '__offline') { this.offlinePage(D); return; }
       const sp = this.special();
       if (sp === 'tx') { TX.renderDetail(D, this.selId); return; }
       if (sp === 'sub') { SubUI.renderDetail(D, this.selId); return; }
@@ -4236,7 +4585,7 @@ window.MER_NOTES = {
         const md = it.type === 'bone' ? DET.bn[it.id].md : TQ[it.id].md;
         const box = h('div', { class: 'prose', html: this.md(md) }); D.ap(box); this.bindRefs(box);
         if (it.type === 'tech') this.detBlock(D, (window.TECHADD || {})[it.id], '教材要領（推拿手法學等）');
-        if (it.type === 'bone') this.figBlock(D, 'bn:' + it.id);
+        if (it.type === 'bone') { const fl = ((window.FIGLATE || {})[it.id] || []).filter((x) => (window.KB_FIGS || {})[x[0]]); if (fl.length) { const fb = h('div', { class: 'prose', html: this.md(fl.map((x) => '[[fig:' + x[0] + ']]').join('\n')) }); D.ap(h('h4', { class: 'ph' }, '原創示意圖'), fb); this.bindRefs(fb); } this.figBlock(D, 'bn:' + it.id); }
         const links = [];
         (it.muscles || []).forEach((m) => MU[m] && links.push(h('button', { class: 'chip', onclick: () => V3.focusMuscle(m) }, h('span', { class: 'dot t' }), MU[m].name)));
         (it.points || []).forEach((p) => PT[p] && links.push(h('button', { class: 'chip', onclick: () => V3.focusPoint(p) }, h('span', { class: 'dot j' }), PT[p].name)));
@@ -4609,7 +4958,7 @@ window.MER_NOTES = {
     },
     openVisit(c, v) {
       this.editing = null; this.sel = c.id;
-      this.visitEdit = v ? JSON.parse(JSON.stringify(v)) : { d: today(), path: this.pending ? this.pending.path : '', assess: this.pending ? this.pending.assess : '', treat: '', prog: '', next: c.appt || '', sync: true };
+      this.visitEdit = v ? JSON.parse(JSON.stringify(v)) : { d: today(), path: this.pending ? this.pending.path : '', assess: this.pending ? this.pending.assess : '', snap: this.pending ? this.pending.snap : null, treat: '', prog: '', next: c.appt || '', sync: true };
       this.render();
     },
     render() {
@@ -4698,17 +5047,44 @@ window.MER_NOTES = {
       if (this.visitEdit) this.renderVisitForm(M, c);
       this.renderPosture(M, c, ro);
       const vs = (c.visits || []);
+      this.renderTrend(M, vs);
       M.ap(h('hr', { class: 'thin' }), h('div', { class: 'eyebrow' }, '就診紀錄（' + vs.length + '）'));
       if (!vs.length) M.ap(h('p', { class: 'small muted' }, '還沒有就診紀錄。'));
       vs.forEach((v, i) => M.ap(h('div', { class: 'visit' },
         h('div', { class: 'row' }, h('b', { class: 'mono' }, v.d), h('span', { class: 'small muted' }, '（' + WD[(parseLocal(v.d) || new Date()).getDay()] + '）'), h('span', { class: 'sp' }),
           ro ? null : h('button', { class: 'link small', onclick: () => { this.visitEdit = Object.assign({ i, sync: false }, JSON.parse(JSON.stringify(v))); this.render(); } }, '修改')),
+        v.snap && v.snap.top && v.snap.top.length ? h('div', { class: 'chips', style: { margin: '4px 0' } }, v.snap.vas != null ? h('span', { class: 'badge t' }, '疼痛 ' + v.snap.vas) : null, v.snap.top.map((t) => h('span', { class: 'badge' }, t.n.replace(/（.*?）/g, '')))) : null,
         v.path ? h('p', { class: 'small pre' }, h('b', null, '主訴／病理：'), v.path) : null,
         v.assess ? h('p', { class: 'small pre muted' }, v.assess) : null,
         v.treat ? h('p', { class: 'small pre' }, h('b', null, '處理：'), v.treat) : null,
         v.prog ? h('p', { class: 'small pre' }, h('b', null, '進度／下次重點：'), v.prog) : null)));
       if (!ro) M.ap(h('div', { class: 'row', style: { marginTop: '16px' } }, h('span', { class: 'sp' }),
         h('button', { class: 'btn sm', onclick: async (e) => { const b = e.currentTarget; if (b.dataset.armed) { if (await this.remove(c.id)) { toast('已刪除個案'); this.sel = null; this.render(); } } else { b.dataset.armed = '1'; b.textContent = '再按一次確認刪除「' + this.nm(c) + '」'; b.style.color = 'var(--tight)'; } } }, '刪除個案')));
+    },
+    // 進展：把每次就診存的評估快照排成時間軸（疼痛分數、主要模式），並和上一次比哪些改善
+    renderTrend(M, vs) {
+      const S = vs.filter((v) => v.snap).slice().reverse(); if (!S.length) return;
+      const lab = (k, v) => (FIND[k] ? FIND[k].label + (FIND[k].side && v && v !== 'B' ? '（' + sideTxt(v) + '）' : '') : null);
+      const box = h('div', { class: 'card pad trend' }, h('div', { class: 'res-h' }, h('h3', null, '進展'), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, S.length + ' 次有評估紀錄')));
+      const pv = S.filter((v) => v.snap.vas != null);
+      if (pv.length) {
+        const W = 300, H = 90, n = pv.length, x = (i) => (n === 1 ? W / 2 : 24 + (i * (W - 48)) / (n - 1)), y = (v) => 12 + ((10 - v) * (H - 34)) / 10;
+        const pts = pv.map((v, i) => x(i) + ',' + y(v.snap.vas)).join(' ');
+        const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="trend-svg" role="img" aria-label="疼痛分數變化"><line x1="16" y1="' + y(0) + '" x2="' + (W - 16) + '" y2="' + y(0) + '" class="t-axis"/>' + (n > 1 ? '<polyline points="' + pts + '" class="t-line"/>' : '') + pv.map((v, i) => '<circle cx="' + x(i) + '" cy="' + y(v.snap.vas) + '" r="4" class="t-dot"/><text x="' + x(i) + '" y="' + (y(v.snap.vas) - 8) + '" class="t-num">' + v.snap.vas + '</text><text x="' + x(i) + '" y="' + (H - 4) + '" class="t-d">' + String(v.d).slice(5) + '</text>').join('') + '</svg>';
+        const w = h('div', { class: 'trend-chart' }); w.innerHTML = svg; box.ap(h('div', { class: 'small muted' }, '疼痛分數（0–10）'), w);
+      }
+      if (S.length > 1) {
+        const a = S[S.length - 2].snap, b = S[S.length - 1].snap; const gone = [], same = [], added = [];
+        Object.keys(a.sel || {}).forEach((k) => { if (/^(c_|r_)/.test(k)) return; const t = lab(k, a.sel[k]); if (t) (b.sel && b.sel[k] ? same : gone).push(t); });
+        Object.keys(b.sel || {}).forEach((k) => { if (/^(c_|r_)/.test(k) || (a.sel && a.sel[k])) return; const t = lab(k, b.sel[k]); if (t) added.push(t); });
+        box.ap(h('div', { class: 'small', style: { marginTop: '8px', fontWeight: 600 } }, '最近一次和上一次相比（' + S[S.length - 2].d + ' → ' + S[S.length - 1].d + '）'),
+          gone.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge j' }, '已改善 ' + gone.length), h('span', { class: 'small' }, gone.join('、'))) : null,
+          same.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge y' }, '仍在 ' + same.length), h('span', { class: 'small' }, same.join('、'))) : null,
+          added.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge t' }, '新出現 ' + added.length), h('span', { class: 'small' }, added.join('、'))) : null,
+          !gone.length && !added.length ? h('p', { class: 'small muted', style: { margin: '4px 0 0' } }, '兩次記錄的檢查結果相同。') : null);
+      }
+      const tl = h('ol', { class: 'trend-tl' }); S.slice().reverse().forEach((v) => tl.ap(h('li', null, h('b', { class: 'mono' }, v.d), v.snap.vas != null ? h('span', { class: 'badge t' }, '疼痛 ' + v.snap.vas) : null, (v.snap.top || []).map((t) => h('span', { class: 'badge' }, t.n.replace(/（.*?）/g, ''))))));
+      box.ap(tl); M.ap(box);
     },
     renderPosture(M, c, ro) {
       const ps = c.posture || [];
@@ -4732,7 +5108,7 @@ window.MER_NOTES = {
       const ta = (k, lab, ph) => h('label', null, lab, h('textarea', { rows: 3, placeholder: ph || '', oninput: (e) => (v[k] = e.target.value) }, v[k] || ''));
       const f = h('form', { class: 'form visit-form', onsubmit: async (e) => {
         e.preventDefault();
-        const vv = { d: v.d || today(), path: v.path || '', assess: v.assess || '', treat: v.treat || '', prog: v.prog || '' };
+        const vv = { d: v.d || today(), path: v.path || '', assess: v.assess || '', treat: v.treat || '', prog: v.prog || '' }; if (v.snap) vv.snap = v.snap;
         const cc = JSON.parse(JSON.stringify(c)); cc.visits = cc.visits || [];
         if (v.i != null) cc.visits[v.i] = vv; else cc.visits.push(vv);
         cc.visits.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
@@ -5350,6 +5726,48 @@ window.MER_NOTES = {
         const oth = P.filter((x) => x !== p && !reg.includes(x));
         return { stem: '評估發現如下，最可能是哪一個模式？', ctx: fs.map((x) => '・' + x).join('\n'), ans: p.name, opts: shuffle(reg).slice(0, 3).concat(shuffle(oth)).slice(0, 3).map((x) => x.name), explain: short(p.desc, 180), assess: Object.keys(p.t) }; } },
   };
+  // 肌肉卡（MUCARD）表格的列：長度測試、拮抗肌、協同肌、Janda 傾向
+  const MCROW = (id, key) => { const t = (window.MUCARD || {})[id]; if (!t) return ''; const m = new RegExp('\\|' + key + '[^|]*\\|([^\\n]+)\\|').exec(t); return m ? m[1] : ''; };
+  const refIds = (s, k) => (String(s).match(new RegExp('\\[\\[' + k + ':([\\w-]+)\\]\\]', 'g')) || []).map((x) => x.slice(4 + k.length - 1, -2));
+  const muName = (id) => (MUQ(id) || {}).name;
+  // 骨性標誌 → 哪一塊骨頭、對到哪一節（各書共通的觸診標誌）
+  const BONE_LM = [['大轉子', 'bn-femur'], ['股骨內上髁', 'bn-femur'], ['鷹嘴', 'bn-ulna'], ['尺骨莖突', 'bn-ulna'], ['橈骨莖突', 'bn-radius'], ['肱骨外上髁', 'bn-humerus'], ['肱骨內上髁', 'bn-humerus'], ['結節間溝', 'bn-humerus'],
+    ['肩峰', 'bn-scapula'], ['喙突', 'bn-scapula'], ['肩胛岡', 'bn-scapula'], ['內踝', 'bn-tibia'], ['脛骨粗隆', 'bn-tibia'], ['外踝', 'bn-fibula'], ['腓骨頭', 'bn-fibula'], ['坐骨結節', 'bn-hip'], ['髂前上棘', 'bn-hip'], ['髂後上棘', 'bn-hip'], ['恥骨聯合', 'bn-hip'],
+    ['乳突', 'bn-temporal'], ['枕外隆凸', 'bn-occipital'], ['齒突', 'bn-c2'], ['寰椎橫突', 'bn-c1'], ['載距突', 'bn-calcaneus'], ['跟骨結節', 'bn-calcaneus'], ['舟狀骨結節（足內側）', 'bn-navicular'], ['第 5 蹠骨粗隆', 'bn-metatarsal'], ['胸骨角', 'bn-sternum'], ['劍突', 'bn-sternum'], ['下頜角', 'bn-mandible'], ['顴弓', 'bn-zygoma'], ['薦骨下外側角', 'bn-sacrum']];
+  const SPINE_LM = [['低頭時最突出的棘突', 'C7'], ['兩側肩胛岡內端連線', 'T3'], ['兩側肩胛下角連線', 'T7'], ['兩側髂嵴最高點連線', 'L4'], ['兩側髂後上棘連線', 'S2'], ['第 12 肋與脊柱相接處', 'T12'], ['舌骨', 'C3'], ['甲狀軟骨（喉結）上緣', 'C4']];
+  Object.assign(PQ, {
+    'mu-len': { topic: '肌肉', name: '長度測試→肌肉', pool: () => Object.keys(window.MUCARD || {}).filter((id) => MU[id] && MCROW(id, '長度測試').length > 10),
+      make(id) { const t = MCROW(id, '長度測試').replace(/（\[\[k:[\w-]+\]\]）/g, ''); const m = MU[id]; const reg = ALLMU().filter((x) => x.id !== id && x.region === m.region && MU[x.id]); const oth = ALLMU().filter((x) => x.id !== id && MU[x.id]);
+        return { stem: '這個長度測試在檢查哪一條肌肉？', ctx: t, ans: m.name, opts: [...new Set(shuffle(reg).slice(0, 2).concat(shuffle(oth)).map((x) => x.name))].filter((x) => x !== m.name).slice(0, 3), explain: 'Kendall 長度測試：' + t, go: goMu(id) }; } },
+    'mu-antag': { topic: '肌肉', name: '拮抗肌與協同肌', pool: () => Object.keys(window.MUCARD || {}).filter((id) => MU[id] && refIds(MCROW(id, '拮抗肌'), 'm').some((x) => MUQ(x)) && refIds(MCROW(id, '協同肌'), 'm').some((x) => MUQ(x))),
+      make(id) { const an = refIds(MCROW(id, '拮抗肌'), 'm').filter((x) => MUQ(x)); const sy = refIds(MCROW(id, '協同肌'), 'm').filter((x) => MUQ(x)); const ans = muName(shuffle(an)[0]);
+        const opts = [...new Set(sy.map(muName).concat(shuffle(ALLMU()).slice(0, 4).map((x) => x.name)))].filter((x) => x && x !== ans && !an.map(muName).includes(x)).slice(0, 3);
+        return { stem: MU[id].name + '的拮抗肌（做相反動作、一邊緊另一邊常被拉長）是哪一條？', ans, opts, explain: '拮抗肌：' + an.map(muName).join('、') + '；協同肌（一起出力）：' + sy.map(muName).join('、'), go: goMu(id) }; } },
+    'mu-janda': { topic: '肌肉', name: 'Janda：傾向變緊或變弱', pool: () => Object.keys(window.MUCARD || {}).filter((id) => MU[id] && /變緊|變弱|抑制/.test(MCROW(id, 'Janda'))),
+      make(id) { const r = MCROW(id, 'Janda'); const tight = /變緊/.test(r); const A = '傾向變緊、變短（先放鬆、伸展）', B = '傾向變弱、被抑制（先喚醒、強化）';
+        return { stem: '依 Janda 的分類，' + MU[id].name + '失衡時通常？', ans: tight ? A : B, opts: [tight ? B : A], explain: short(r.replace(/\*\*/g, ''), 120) + '。姿勢肌多變緊，動作肌多變弱。', go: goMu(id) }; } },
+    'mu-sym': { topic: '肌肉', name: '症狀→肌肉', pool: () => window.MUSCLES.filter((m) => (m.symptoms || []).length >= 2).map((m) => m.id),
+      make(id) { const m = MU[id]; const sy = shuffle(m.symptoms).slice(0, 3); const bad = window.MUSCLES.filter((x) => x.id !== id && !(x.symptoms || []).some((y) => sy.includes(y)));
+        const reg = bad.filter((x) => x.region === m.region);
+        return { stem: '客人有這些狀況，下列哪一條肌肉最值得先檢查？', ctx: sy.map((x) => '・' + x).join('\n'), ans: m.name, opts: shuffle(reg).slice(0, 2).concat(shuffle(bad)).map((x) => x.name).filter((x, i, a) => a.indexOf(x) === i && x !== m.name).slice(0, 3), explain: '觸診：' + short(m.palpation, 110), go: goMu(id) }; } },
+    'bn-mu': { topic: '骨骼', name: '肌肉附著→骨頭', pool: () => Object.keys(DET.bn || {}).filter((k) => (DET.bn[k].muscles || []).filter((x) => MUQ(x)).length >= 3),
+      make(id) { const B = DET.bn; const b = B[id]; const ms = shuffle((b.muscles || []).filter((x) => MUQ(x))).slice(0, 3); const others = Object.keys(B).filter((k) => k !== id && !ms.some((x) => (B[k].muscles || []).includes(x)));
+        return { stem: '下面這幾條肌肉都附著在哪一塊骨頭？', ctx: ms.map((x) => '・' + muName(x)).join('\n'), ans: b.name, opts: shuffle(others).slice(0, 3).map((k) => B[k].name), explain: b.name + '上附著的肌肉還有：' + (b.muscles || []).filter((x) => MUQ(x)).map(muName).slice(0, 8).join('、'), go: ['kb', id] }; } },
+    'bn-lm': { topic: '骨骼', name: '骨性標誌→骨頭', pool: () => BONE_LM.map((x, i) => String(i)).filter((i) => DET.bn && DET.bn[BONE_LM[+i][1]]),
+      make(i) { const [lm, bid] = BONE_LM[+i]; const B = DET.bn; const ans = B[bid].name; const near = BONE_LM.filter((x) => x[1] !== bid).map((x) => B[x[1]] && B[x[1]].name).filter(Boolean);
+        return { stem: '「' + lm + '」是哪一塊骨頭上的標誌？', ans, opts: [...new Set(shuffle(near))].filter((x) => x !== ans).slice(0, 3), explain: short((B[bid].md.match(/### 骨性標誌與觸診\n([^#]+)/) || [])[1] || '', 160), go: ['kb', bid] }; } },
+    'bn-level': { topic: '骨骼', name: '體表標誌→椎節', pool: () => SPINE_LM.map((x, i) => String(i)),
+      make(i) { const [lm, lv] = SPINE_LM[+i]; const all = ['C3', 'C4', 'C7', 'T1', 'T3', 'T5', 'T7', 'T9', 'T12', 'L2', 'L4', 'L5', 'S1', 'S2'];
+        return { stem: lm + '，大約對到哪一節？', ans: lv, opts: shuffle(all.filter((x) => x !== lv)).slice(0, 3), explain: '常用對位：' + SPINE_LM.map((x) => x[0] + '≈' + x[1]).join('；') + '（個人差異約一節，要再配合觸診數棘突）', fig: 'fd-du-spine' }; } },
+    'case-next': { topic: '評估案例', name: '案例：下一步檢查', pool: () => window.PATTERNS.filter((p) => !p.refer && !String(p.id).startsWith('p_n_') && Object.keys(p.t).filter((k) => FIND[k] && !/^(c_|r_)/.test(k)).length >= 4).map((p) => p.id),
+      make(id) { const P = window.PATTERNS; const p = P.find((x) => x.id === id); const fs = Object.entries(p.t).filter(([k]) => FIND[k] && !/^(c_|r_)/.test(k)).sort((a, b) => b[1] - a[1]); const shown = fs.slice(0, 2).map(([k]) => k); const ans = FIND[fs[2][0]].label;
+        const other = P.filter((x) => x !== p && !(x.region || []).some((r) => (p.region || []).includes(r))).flatMap((x) => Object.keys(x.t)).filter((k) => FIND[k] && !p.t[k] && !/^(c_|r_)/.test(k)).map((k) => FIND[k].label);
+        return { stem: '客人有下面兩個發現，你懷疑是「' + p.name.replace(/（.*?）/g, '') + '」。下一步最值得檢查哪一項來確認？', ctx: shown.map((k) => '・' + FIND[k].label).join('\n'), ans, opts: [...new Set(shuffle(other))].filter((x) => x !== ans).slice(0, 3), explain: '這個模式的關鍵檢查（依權重）：' + fs.slice(0, 5).map(([k]) => FIND[k].label).join('、') + '。評估頁的「下一步建議檢查」就是用同樣的方式挑。', assess: Object.keys(p.t) }; } },
+    'case-tight': { topic: '評估案例', name: '案例：先放鬆哪一條', pool: () => window.PATTERNS.filter((p) => (p.tight || []).length && (p.weak || []).length && !String(p.id).startsWith('p_n_')).map((p) => p.id),
+      make(id) { const p = window.PATTERNS.find((x) => x.id === id); const t = MU[p.tight[0][0]]; const w = (p.weak || []).map((x) => MU[x[0]]).filter(Boolean);
+        const opts = [...new Set(w.map((x) => x.name).concat(shuffle(window.MUSCLES).map((x) => x.name)))].filter((x) => x !== t.name && !(p.tight || []).some((y) => MU[y[0]] && MU[y[0]].name === x)).slice(0, 3);
+        return { stem: '判讀為「' + p.name.replace(/（.*?）/g, '') + '」，處理時第一優先放鬆（偏緊）的是哪一條？', ans: t.name, opts, explain: '偏緊：' + (p.tight || []).map((x) => MU[x[0]] && MU[x[0]].name).filter(Boolean).join('、') + '；被拉長（不要再重壓，之後強化）：' + w.map((x) => x.name).join('、'), go: goMu(t.id) }; } },
+  });
   // 特定穴、經絡順序、紅旗、看圖辨識（題庫擴充）
   const SPEC = {
     原穴: { 肺: '太淵', 大腸: '合谷', 胃: '衝陽', 脾: '太白', 心: '神門', 小腸: '腕骨', 膀胱: '京骨', 腎: '太谿', 心包: '大陵', 三焦: '陽池', 膽: '丘墟', 肝: '太衝' },
@@ -5371,7 +5789,8 @@ window.MER_NOTES = {
     ['手法後頭暈、噁心、視力模糊', '按完後局部痠痛一兩天'], ['小腿突然紅腫熱痛（懷疑血栓）', '久站後雙腳輕微腫脹、抬腳就消'],
     ['膝蓋急性腫脹、卡住無法伸直（鎖死）', '上下樓梯膝前輕微痠'], ['青少年側彎角度持續增加', '慣用手側肩膀稍低'],
   ];
-  const FIGCAT = (id, cap) => { const t = id + ' ' + cap;
+  const FIGCAT_FIX = { 'fd-elbow-tri': '骨頭與關節', 'fd-tri3': '手法與測試', 'fd-longsit': '手法與測試', 'fd-core-cyl': '肌肉', 'fd-tlf': '肌肉', 'fd-order-cmp': '手法與測試' };
+  const FIGCAT = (id, cap) => { if (FIGCAT_FIX[id]) return FIGCAT_FIX[id]; const t = id + ' ' + cap;
     if (/sinew|jj-|經筋|結筋|hjw/.test(t)) return '經筋';
     if (/points|mu-points|yuan|xi-luo|he-conf|eight|backshu|cun|wushu|穴/.test(t)) return '穴位';
     if (/ziwu|yinyang|ren-du|wuxing|jl-depth|經脈|經絡/.test(t)) return '經絡';
@@ -5403,7 +5822,7 @@ window.MER_NOTES = {
   });
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
-  const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '神經', '經筋', '軟組織', '紅旗', '看圖辨識', '評估判讀', '骨盆判讀'];
+  const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀'];
 
   const Practice = {
     prog: null, topics: store.get('prac_topics', ['穴位', '肌肉', '骨盆判讀']), n: store.get('prac_n', 10), sess: null, built: false,
@@ -5516,7 +5935,7 @@ window.MER_NOTES = {
   };
 
   function boot() {
-    const nav = $('#tabs'); TABS.forEach(([id, n], i) => { const lk = LOCKED && id !== 'v3d' && id !== 'admin'; nav.ap(h('button', { class: 'tab' + (lk ? ' locked' : ''), role: 'tab', 'data-tab': id, 'aria-selected': 'false', title: lk ? '需要登入並經管理員批准' : null, onclick: () => showTab(id) }, h('span', { class: 'n' }, String(i + 1).padStart(2, '0')), n,
+    const nav = $('#tabs'); TABS.forEach(([id, n], i) => { const lk = LOCKED && id !== 'v3d' && id !== 'admin'; nav.ap(h('button', { class: 'tab' + (lk ? ' locked' : ''), role: 'tab', 'data-tab': id, 'aria-selected': 'false', title: lk ? '需要登入並經管理員批准' : null, onclick: () => showTab(id) }, n,
       !LOCKED && id === 'cases' ? h('span', { class: 'tab-lock', 'aria-hidden': 'true' }, '鎖') : null)); });
     { const top = $('.top-in'); if (top && !$('#netbar')) top.insertBefore(h('div', { id: 'netbar', class: 'netbar' }), $('#acct')); }
     ['online', 'offline', 'tn-update', 'tn-install'].forEach((ev) => window.addEventListener(ev, () => Net.render())); Net.render();
@@ -5551,7 +5970,7 @@ window.MER_NOTES = {
 
 };
 </script>
-<script>window.TN_KID = "19b565a8";
+<script>window.TN_KID = "fc4a0056";
 /* 安裝成 App、離線使用 */
 // LINE 內建瀏覽器不能用 Google 登入：自動改用手機的外部瀏覽器開啟（LINE 支援 openExternalBrowser=1）
 (function () {
