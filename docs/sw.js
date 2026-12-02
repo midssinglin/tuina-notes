@@ -1,5 +1,5 @@
-/* 離線快取（Service Worker）。版本：d728fd4d29f9 */
-const VER = 'd728fd4d29f9';
+/* 離線快取（Service Worker）。版本：9e268e1ed5d4 */
+const VER = '9e268e1ed5d4';
 const CORE = 'tn-core-' + VER;
 const RUNTIME = 'tn-runtime';
 const PRECACHE = ["./", "index.html", "manifest.webmanifest", "content.bin", "figs.bin", "tx.bin", "config.js", "pdf.html", "anatomy.json", "anatomy.data.wasm", "geo.json", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];

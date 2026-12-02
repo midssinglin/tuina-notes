@@ -797,6 +797,8 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .fig-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin: 6px 0 12px; }
 .fig-cmp figure { margin: 0; }
 @media (max-width: 640px) { .body-wrap { grid-template-columns: 1fr; } .body-svg { max-width: 160px; margin: 0 auto; } }
+.body-rf { border: 1px solid var(--tight); border-radius: 10px; padding: 8px 12px; background: color-mix(in srgb, var(--tight) 6%, transparent); }
+.body-rf ul { margin: 4px 0 4px 18px; padding: 0; }
 </style>
 </head>
 <body>
@@ -4629,12 +4631,14 @@ window.MER_NOTES = {
       const panel = h('div', { class: 'body-panel' }, h('h3', null, R.name),
         this.has('ax-region-' + R.ax) ? h('button', { class: 'btn pri sm', onclick: () => this.open('ax-region-' + R.ax) }, '部位整合表（肌肉、神經、經筋、穴位、居家運動）') : null,
         cmp.length ? h('div', null, h('div', { class: 'eyebrow' }, '症狀與各家比較'), h('div', { class: 'chips' }, cmp.map((id) => h('button', { class: 'chip sm', onclick: () => this.open(id) }, this.title(id).replace(/的各家觀點比較.*$/, '').replace(/^從症狀找原因：/, ''))))) : null,
-        h('div', { class: 'eyebrow' }, '肌肉（' + ms.length + '）'), h('div', { class: 'chips' }, ms.map((m) => h('button', { class: 'chip sm', onclick: () => this.open('mu:' + m.id) }, m.name.replace(/（.*?）/g, '')))),
+        h('div', { class: 'eyebrow' }, '肌肉（' + ms.length + '）'), h('div', { class: 'chips' }, ms.map((m) => h('button', { class: 'chip sm', onclick: () => this.open('mu:' + m.id) }, m.name))),
         bns.length ? h('div', null, h('div', { class: 'eyebrow' }, '骨頭與關節（' + bns.length + '）'), h('div', { class: 'chips' }, bns.map((b) => h('button', { class: 'chip sm', onclick: () => this.open(b) }, String(DET.bn[b].name).replace(/（.*$/, ''))))) : null,
         h('div', { class: 'eyebrow' }, '手法（' + tq.length + '，低風險在前）'), h('div', { class: 'chips' }, tq.slice(0, 40).map((t) => h('button', { class: 'chip sm', onclick: () => this.open(t.id) }, h('span', { class: 'badge ' + (t.risk === '高' ? 't' : t.risk === '中' ? 'y' : 'j') }, t.risk || '低'), t.name.replace(/（.*?）$/, '').slice(0, 26)))),
         tq.length > 40 ? h('p', { class: 'small muted' }, '還有 ' + (tq.length - 40) + ' 個，請在「手法」分類篩選。') : null,
         h('div', { class: 'eyebrow' }, '示意圖'), figs.length ? h('div', { class: 'fig-grid sm' }, figs.map((k) => { const th = h('div', { class: 'fig-th' }); th.innerHTML = F[k].svg; return h('button', { class: 'fig-card', onclick: () => { this._fg = Object.assign(this._fg || {}, { cat: '全部', q: '', sel: k, reg: R.id }); this.open('__figs'); } }, th, h('span', { class: 'fig-name' }, figTitle(F[k]))); })) : h('p', { class: 'small muted' }, window.TN_KID && !window.TN_FIGS_READY ? '示意圖載入中…' : '—'),
         h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn sm', onclick: () => { this._fg = Object.assign(this._fg || {}, { cat: '全部', q: '', sel: null, reg: R.id, lim: 0 }); this.open('__figs'); } }, '看這個部位的全部示意圖'), h('button', { class: 'btn sm', onclick: () => { Practice.scope = R.id; store.set('prac_scope', R.id); showTab('practice'); Practice.render(); } }, '練習這個部位的題目')));
+      const RF = {"head": ["突發、一生最劇烈的頭痛", "頭痛合併發燒、頸部僵硬", "說話不清、單側無力或臉歪、視線模糊", "外傷後頭痛合併嘔吐或意識改變", "頭暈合併複視、吞嚥困難；頸部旋轉扳法一律轉介"], "shoulder": ["左肩或上臂痛合併胸悶、喘、冒冷汗（心臟）", "右肩痛合併右上腹痛（膽）", "外傷後手抬不起來、變形（骨折、脫位、旋轉肌斷裂）", "夜間痛、體重減輕、癌症病史"], "arm": ["手部持續無力、肌肉萎縮", "兩手對稱麻", "跌倒手撐地後鼻煙壺壓痛（舟狀骨骨折）", "手冰冷蒼白、脈搏摸不到", "外傷後腫脹變形"], "chest": ["胸痛合併喘、冒冷汗、放射到左臂或下顎", "撞擊後定點劇痛、擠壓胸廓會痛（肋骨骨折）", "突發胸痛與喘（氣胸）", "沿肋間的帶狀皮疹（帶狀疱疹）"], "back": ["大小便異常、會陰或鞍區麻（馬尾症候群，當天急診）", "下肢進行性無力", "夜間痛、休息不會好、發燒、癌症病史、體重減輕", "骨質疏鬆者跌倒或輕微受力後背痛（壓迫性骨折）", "腹部搏動性疼痛（主動脈瘤）"], "pelvis": ["跌倒後鼠蹊痛、無法負重（髖部骨折）", "兒童或青少年跛行、髖或膝痛", "關節紅腫熱合併發燒", "懷孕期間不做衝擊與腹部、腰薦深壓", "坐骨神經痛合併大小便異常"], "thigh": ["膝外傷後馬上腫起來（十字韌帶或骨折）", "膝卡住打不直", "小腿或大腿單側腫、熱、壓痛（深部靜脈血栓）", "關節紅腫熱合併發燒"], "leg": ["踝或足扭傷後：骨頭後緣或舟骨、第 5 蹠骨基部壓痛，且無法走 4 步（渥太華規則，先照 X 光）", "突然像被踢一下、無法踮腳（阿基里斯腱斷裂）", "小腿單側腫痛發熱（深部靜脈血栓）", "腳冰冷、摸不到脈搏", "糖尿病足的傷口"]};
+      if (RF[R.id]) panel.insertBefore(h('div', { class: 'body-rf' }, h('div', { class: 'eyebrow' }, '紅旗：先就醫、不推拿'), h('ul', { class: 'small' }, RF[R.id].map((x) => h('li', null, x))), this.has('k-redflag') ? h('button', { class: 'link small', onclick: () => this.open('k-redflag') }, '課堂的紅旗原則') : null), panel.children[1] || null);
       D.ap(h('div', { class: 'body-wrap' }, h('div', null, map, chips), panel));
     },
     figGallery(D) {
@@ -6076,6 +6080,15 @@ window.MER_NOTES = {
     'pj-nv': { topic: '神經', name: '看圖認神經', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /^pj-nv-/.test(k)),
       make(k) { const nm = (f) => figTitle(f).replace(/走向$/, ''); const F = window.KB_FIGS; const ans = nm(F[k]); const oth = Object.keys(F).filter((x) => /^pj-nv-/.test(x) && x !== k).map((x) => nm(F[x]));
         return { stem: '圖中黃線是哪一條神經的走向？', ans, opts: [...new Set(shuffle(oth))].filter((x) => x !== ans).slice(0, 3), explain: F[k].cap, fig: k, hideTitle: true, go: ['kb', 'nv:n-' + k.slice(6)] }; } },
+    'tq-use': { topic: '手法', name: '情境選手法', pool: () => (window.TECHS || []).filter((t) => t.use && t.use.length > 8).map((t) => t.id),
+      make(id) { const t = TQ[id]; const nm = (x) => x.name.replace(/（[^（）]*）$/, ''); const oth = (window.TECHS || []).filter((x) => x.id !== id && x.group !== t.group && x.use);
+        return { stem: '下面這個情況，最適合哪一個手法？', ctx: t.use, ans: nm(t), opts: shuffle(oth).slice(0, 3).map(nm), explain: (TQ_BOOK(t) ? '出處：' + TQ_BOOK(t) + '。' : '') + '分類：' + t.group + '，風險' + (t.risk || '低') + (t.risk === '高' ? '（本站轉介、不自行操作）' : '') + '。', go: ['kb', id] }; } },
+    'tq-risk': { topic: '手法', name: '手法的風險分級', pool: () => (window.TECHS || []).filter((t) => t.risk).map((t) => t.id),
+      make(id) { const t = TQ[id]; const lab = { 低: '低：可以自己做', 中: '中：要小心，注意禁忌', 高: '高：轉介、不自行操作' };
+        return { stem: '「' + t.name.replace(/（[^（）]*）$/, '') + '」在本站的風險分級是？', ans: lab[t.risk] || lab['低'], opts: Object.values(lab).filter((x) => x !== (lab[t.risk] || lab['低'])), explain: ((/### 禁忌與注意\n([^\n#]+)/.exec(t.md || '') || [])[1] || '').slice(0, 160), go: ['kb', id] }; } },
+    'tq-book': { topic: '手法', name: '手法出自哪本書', pool: () => (window.TECHS || []).filter((t) => TQ_BOOK(t)).map((t) => t.id),
+      make(id) { const t = TQ[id]; const b = TQ_BOOK(t); const oth = TQ_BOOKS.map((x) => x[0]).filter((x) => x !== b);
+        return { stem: '「' + t.name.replace(/（[^（）]*）$/, '') + '」主要整理自哪一本書？', ans: b, opts: shuffle(oth).slice(0, 3), explain: '分類：' + t.group + '。' + (t.use ? '適用：' + t.use.slice(0, 80) : ''), go: ['kb', id] }; } },
     'fig': { topic: '看圖辨識', name: '看圖說主題', pool: () => Object.keys(window.KB_FIGS || {}).filter((k) => /aria-label/.test(window.KB_FIGS[k].svg || '') && !/^pj-(mer|pt|mu|bn|nv-)/.test(k)),
       make(id) { const F = window.KB_FIGS; const f = F[id]; const cat = FIGCAT(id, f.cap); const ans = figTitle(f);
         const same = Object.keys(F).filter((k) => k !== id && FIGCAT(k, F[k].cap) === cat).map((k) => figTitle(F[k])).filter((x) => x && x !== ans);
@@ -6084,9 +6097,11 @@ window.MER_NOTES = {
   });
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
-  const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀'];
+  const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀'];
 
   // ===== 部位地圖、練習依部位出題、示意圖部位篩選共用的部位定義 =====
+  const TQ_BOOKS = [['Greenman', /Greenman/], ['Chaitow（MET）', /Muscle Energy Techniques|Chaitow《/], ['NMT', /Neuromuscular Techniques/], ['Kendall', /Kendall/], ['Trail Guide', /Trail Guide/], ['Maitland', /Maitland/], ['McGill', /McGill/], ['Shacklock', /Shacklock/], ['Janda', /Janda/], ['Sahrmann', /Sahrmann/], ['Bergmann', /Bergmann|Chiropractic Technique/], ['《推拿手法學》', /推拿手法學/], ['經筋類書', /經筋|薛立功|黃敬偉/], ['整脊／整復類書', /整脊醫學|整復醫學|脊椎手療法|四肢手療法|中國整脊學/], ['宣蟄人', /宣蟄人|軟組織外科/], ['古籍', /醫宗金鑑|靈樞|素問/]];
+  function TQ_BOOK(t) { if (!t) return null; if (t._bk !== undefined) return t._bk; const src = ((/### 出處\n([\s\S]*?)(\n### |$)/.exec(t.md || '') || [])[1] || '') + ' ' + t.name; const hit = TQ_BOOKS.find(([, re]) => re.test(src)); t._bk = hit ? hit[0] : null; return t._bk; }
   const BODY_RG = [
     { id: 'head', name: '頭頸', ax: 'head-neck', mreg: ['頭面', '頸'], treg: ['head', 'occ', 'cspine'], bones: ['bn-frontal', 'bn-temporal', 'bn-occipital', 'bn-mandible', 'bn-hyoid', 'bn-cspine'], cmp: ['sx-neck', 'sx-headache', 'ax-compare-neck', 'ax-compare-headache', 'ax-compare-jaw', 'ax-compare-dizzy'], ptre: /頭|額|眉|目|眼|鼻|口|唇|頰|耳|顳|頦|下頷|下頜|頸|項|枕|乳突|喉/, fre: /頭|頸|枕|顳|顎|下頷|臉|面|眼|耳|斜角|胸鎖乳突|C[1-7]\b/ },
     { id: 'shoulder', name: '肩與上背', ax: 'shoulder', mreg: ['頸肩', '肩'], treg: ['shoulder', 'scap'], bones: ['bn-clavicle', 'bn-scapula', 'bn-humerus', 'bn-sternum'], cmp: ['sx-shoulder', 'ax-compare-shoulder', 'ax-compare-scapula'], ptre: /肩|肩胛|鎖骨|腋/, fre: /肩|肩胛|鎖骨|旋轉肌|盂肱|斜方/ },
@@ -6116,8 +6131,10 @@ window.MER_NOTES = {
     set(id, patch) { const d = this.load(); const c = Object.assign({}, d[id] || {}, patch, { ts: Date.now() }); if (!c.fav && !c.note && !c.rev) delete d[id]; else d[id] = c; this.save(); },
   };
   const Practice = {
-    prog: null, topics: store.get('prac_topics', ['穴位', '肌肉', '骨盆判讀']), n: store.get('prac_n', 10), scope: store.get('prac_scope', '全部'), sess: null, built: false,
-    inScope(k) { if (this.scope === '全部') return true; const R = BODY_RG.find((x) => x.id === this.scope); if (!R) return true; const [t, ...rest] = k.split(':'); const id = rest.join(':');
+    prog: null, topics: store.get('prac_topics', ['穴位', '肌肉', '骨盆判讀']), n: store.get('prac_n', 10), scope: store.get('prac_scope', '全部'), book: store.get('prac_book', '全部'), sess: null, built: false,
+    inScope(k) { const [t0, ...r0] = k.split(':'); if (this.book !== '全部') { if (!/^tq-/.test(t0)) return false; if (TQ_BOOK(TQ[r0.join(':')]) !== this.book) return false; }
+      if (this.scope === '全部') return true; const R = BODY_RG.find((x) => x.id === this.scope); if (!R) return true; const [t, ...rest] = k.split(':'); const id = rest.join(':');
+      if (/^tq-/.test(t)) { const q = TQ[id]; return !!q && (q.regions || []).some((r) => R.treg.includes(r)); }
       if (/^pj-mu|^mu-|^tp-/.test(t)) { const mid = t === 'pj-mu' ? id.replace(/^pj-mu-/, '') : id; const m = MU[mid] || (window.MUSCLES_EXT || []).find((x) => x.id === mid); return !!m && R.mreg.includes(m.region || (MU[m.parent] || {}).region); }
       if (/^pt-|^pj-pl/.test(t)) { const p = PT[t === 'pj-pl' ? id.replace(/^pj-pl-/, '') : id]; return !!p && R.ptre.test(p.loc || ''); }
       if (/^bn-|^pj-bn/.test(t)) { const b = t === 'pj-bn' ? 'bn-' + id.replace(/^pj-bn-/, '') : id; return R.bones.includes(b); }
@@ -6180,7 +6197,8 @@ window.MER_NOTES = {
         h('div', { class: 'row', style: { marginTop: '10px' } }, h('label', { class: 'small row', style: { gap: '6px' } }, '每回', h('select', { class: 'inp', onchange: (e) => { this.n = +e.target.value; store.set('prac_n', this.n); } }, [5, 10, 20, 30].map((n) => h('option', { value: n, selected: this.n === n }, n + ' 題')))),
           h('label', { class: 'small row', style: { gap: '6px' } }, '部位', h('select', { class: 'inp', 'aria-label': '出題部位', onchange: (e) => { this.scope = e.target.value; store.set('prac_scope', this.scope); this.render(); } }, [['全部', '全部部位']].concat(BODY_RG.map((x) => [x.id, x.name])).map(([v, n]) => h('option', { value: v, selected: this.scope === v }, n)))),
           h('span', { class: 'sp' }), due ? h('span', { class: 'badge t' }, '待複習 ' + due + ' 題') : null, this.wrongs().length ? h('button', { class: 'btn', title: '答錯過、還沒連續答對的題目', onclick: () => { this._wrongMode = true; this.start(); } }, '錯題本（' + this.wrongs().length + '）') : null, h('button', { class: 'btn pri', onclick: () => this.start() }, due ? '開始（先複習）' : '開始練習')),
-        this.scope !== '全部' ? h('p', { class: 'small muted', style: { margin: '6px 0 0' } }, '依部位出題時只會出肌肉、穴位與骨骼的題目（其他題型沒有部位資訊）。') : null));
+        h('div', { class: 'row', style: { marginTop: '8px' } }, h('label', { class: 'small row', style: { gap: '6px' } }, '手法題的來源書', h('select', { class: 'inp', 'aria-label': '手法題的來源書', onchange: (e) => { this.book = e.target.value; store.set('prac_book', this.book); if (this.book !== '全部' && !this.topics.includes('手法')) { this.topics = this.topics.concat('手法'); store.set('prac_topics', this.topics); } this.render(); } }, [['全部', '全部']].concat(TQ_BOOKS.map((x) => [x[0], x[0]])).map(([v, n]) => h('option', { value: v, selected: this.book === v }, n))))),
+        this.scope !== '全部' || this.book !== '全部' ? h('p', { class: 'small muted', style: { margin: '6px 0 0' } }, (this.scope !== '全部' ? '依部位出題時只會出肌肉、穴位、骨骼與手法題（其他題型沒有部位資訊）。' : '') + (this.book !== '全部' ? '選了來源書時只出這本書的手法題，錯題本也一樣。' : '')) : null));
       R.ap(h('div', { class: 'tblwrap', style: { marginTop: '12px' } }, h('table', { class: 'cmp-tbl prac-stat' }, h('tr', null, ['主題', '題庫', '練過', '答對率', '熟練', '待複習'].map((x) => h('th', null, x))),
         P_TOPICS.map((t) => { const b = st[t]; return h('tr', null, h('th', { scope: 'row' }, t), h('td', null, b.n), h('td', null, b.seen), h('td', null, b.tries ? Math.round((b.ok / b.tries) * 100) + '%' : '—'), h('td', null, b.master), h('td', null, b.due || '—')); }))));
       R.ap(h('p', { class: 'small muted', style: { marginTop: '8px' } }, '題目由本站的穴位、肌肉、神經、經筋與評估規則自動產生；「熟練」＝連續答對 4 次以上。進度存在' + (Auth.id && !Auth.dev ? '你的帳號（換裝置也會同步）' : '這台裝置') + '。'));
