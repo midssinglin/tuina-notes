@@ -877,6 +877,35 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .cs-tbl { width: 100%; }
 .cs-tbl td:first-child { white-space: nowrap; }
 .cs-tbl td:nth-child(4) { white-space: nowrap; }
+/* 本週複習 */
+.wk-acts { gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+.wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wk-day { border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; background: var(--surface); min-height: 92px; }
+.wk-day.today { border-color: var(--jade); box-shadow: inset 0 0 0 1px var(--jade); }
+.wk-day.past { opacity: .75; }
+.wk-dn { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+.wk-st { font-size: 12px; margin-top: 4px; }
+.wk-st.ok { color: var(--jade); font-weight: 600; }
+.wk-st.no { color: var(--ink3); }
+.wk-rev-row { gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: center; }
+@media (max-width: 640px) { .wk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 手法計時器（浮動） */
+.tmr { position: fixed; right: 16px; bottom: 16px; z-index: 80; width: min(340px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,.22); padding: 10px 14px 12px; }
+.tmr-h { align-items: center; margin-bottom: 6px; }
+.tmr-sel { width: 100%; max-width: none; }
+.tmr-main { display: flex; gap: 12px; align-items: center; margin: 10px 0 6px; }
+.tmr-big { position: relative; width: 96px; height: 96px; flex: none; }
+.tmr-ring { width: 96px; height: 96px; transform: rotate(-90deg); }
+.tmr-bg { fill: none; stroke: var(--surface2); stroke-width: 9; }
+.tmr-fg { fill: none; stroke: var(--jade); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+.tmr-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tmr-ph { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.tmr-btns { gap: 8px; }
+.tmr-cfg { margin-top: 8px; }
+.tmr-f { display: flex; flex-direction: column; gap: 2px; }
+.tmr-f .inp { width: 76px; }
+@media (prefers-reduced-motion: reduce) { .tmr-fg { transition: none; } }
+@media print { .tmr { display: none; } }
 </style>
 </head>
 <body>
@@ -4502,7 +4531,7 @@ window.MER_NOTES = {
       root.ap(h('div', { class: 'sec-h' }, h('h2', null, '知識庫'), h('span', { class: 'muted small', id: 'kb-count' })));
       const search = h('input', { class: 'kb-search', id: 'kb-q', placeholder: '搜尋知識點、肌肉、穴位、經筋、逐字稿…（例如：薦椎、梨狀肌、跑者膝、風池）', value: this.q, oninput: (e) => { this.q = e.target.value.trim(); this.lim = 40; if (this.isM()) this.mview('list'); this.renderList(); } });
       this.addBtn = h('button', { class: 'btn pri', onclick: () => this.edit(null) }, '＋ 新增');
-      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), h('button', { class: 'btn', title: '沒有網路也能用：確認網站已存在這台裝置，並下載參考書 PDF', onclick: () => this.open('__offline') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⬇'), '離線包'), h('button', { class: 'btn', title: '點身體部位，一次看該部位的肌肉、骨頭、手法、示意圖與練習', onclick: () => this.open('__body') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🧍'), '部位地圖'), h('button', { class: 'btn', title: '你收藏、寫筆記或標成待複習的條目', onclick: () => this.open('__mine') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '★'), '我的收藏'), this.has('ax-changelog') ? h('button', { class: 'btn', title: '每一輪新增了哪些內容', onclick: () => this.open('ax-changelog') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🕒'), '更新紀錄') : null, this.addBtn)));
+      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), h('button', { class: 'btn', title: '沒有網路也能用：確認網站已存在這台裝置，並下載參考書 PDF', onclick: () => this.open('__offline') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⬇'), '離線包'), h('button', { class: 'btn', title: '點身體部位，一次看該部位的肌肉、骨頭、手法、示意圖與練習', onclick: () => this.open('__body') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🧍'), '部位地圖'), h('button', { class: 'btn', title: '你收藏、寫筆記或標成待複習的條目', onclick: () => this.open('__mine') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '★'), '我的收藏'), h('button', { class: 'btn', title: '本週要複習的題目、錯題與標成待複習的條目，排成一張清單', onclick: () => this.open('__week') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '▦'), '本週複習'), this.has('ax-changelog') ? h('button', { class: 'btn', title: '每一輪新增了哪些內容', onclick: () => this.open('ax-changelog') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🕒'), '更新紀錄') : null, this.addBtn)));
       this.root = root; this.filters = h('div', { class: 'kb-filters m-hide' }); this.subf = h('div', { class: 'kb-filters sub' });
       // 手機：篩選收合成一顆按鈕，避免清單被推到很下面
       this.fbtn = h('button', { class: 'btn kb-fbtn', 'aria-expanded': 'false', onclick: () => { const on = this.filters.classList.toggle('m-hide'); this.fbtn.setAttribute('aria-expanded', on ? 'false' : 'true'); this.fbtnLabel(); } });
@@ -4715,8 +4744,9 @@ window.MER_NOTES = {
       const st = h('span', { class: 'small muted' }, c.note ? '已存' : '');
       const det = h('details', { class: 'det mine-det' }, h('summary', null, '我的筆記' + (c.note ? '（有內容）' : '')), ta, h('div', { class: 'row small muted' }, st, h('span', { class: 'sp' }), h('span', null, '存在' + (Auth.id && !Auth.dev ? '你的帳號（換裝置也看得到）' : '這台裝置'))));
       if (c.note && !this.isM()) det.open = true;
+      const tmr = it.type === 'tech' && TQ[id] ? h('button', { class: 'btn sm', title: '持續按壓、MET、牽引、伸展的節拍計時，到點會響聲與震動', onclick: () => Timer.open(id) }, '⏱ 計時器') : null;
       const card = it.type === 'tech' && TQ[id] ? h('button', { class: 'btn sm', title: '把步驟、要點、禁忌與示意圖排成一張 A4，可列印或存 PDF 帶去上課', onclick: () => this.techCard(id) }, '列印速查卡') : null;
-      const bar = h('div', { class: 'mine-bar row' }, fav, rev, card, h('span', { class: 'sp' }), det);
+      const bar = h('div', { class: 'mine-bar row' }, fav, rev, tmr, card, h('span', { class: 'sp' }), det);
       D.insertBefore(bar, D.firstChild);
     },
     minePage(D) {
@@ -4761,6 +4791,32 @@ window.MER_NOTES = {
       return h('div', { class: 'card pad mine-backup' }, h('h3', { style: { margin: '0 0 4px' } }, '備份與還原'),
         h('p', { class: 'small muted', style: { margin: '0 0 8px' } }, '把收藏、筆記、待複習、練習進度與錯題（含答錯原因）、練習紀錄、個案存成一個檔案。換手機、清瀏覽器資料前先下載一份；匯入時會合併，兩邊都有的條目保留較新的那份，不會整個覆蓋。備份檔含個案資料，請自己妥善保管。'),
         h('div', { class: 'row', style: { gap: '8px' } }, h('button', { class: 'btn pri sm', onclick: exp }, '下載備份檔'), h('button', { class: 'btn sm', onclick: () => fi.click() }, '從備份檔匯入'), fi));
+    },
+    // 本週複習：未來 7 天每天到期的題目、錯題、標成待複習的條目；每天練習是否達標
+    weekPage(D) {
+      Practice.load(); const P = Practice; const now = Date.now(); const day = (t) => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+      const goal = store.get('week_goal', 10); const H = P.hist || {};
+      const t0 = new Date(); t0.setHours(0, 0, 0, 0); const wd = (t0.getDay() + 6) % 7; const mon = new Date(+t0 - wd * 864e5);
+      const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(+mon + i * 864e5 + 12 * 36e5); return { k: day(d), d, past: i < wd, today: i === wd }; });
+      const entries = Object.entries(P.prog).filter(([k]) => PQ[k.split(':')[0]]);
+      const dueBy = {}; let overdue = 0; entries.forEach(([k, v]) => { if (!v.due) return; if (v.due <= now) { overdue++; return; } const dk = day(v.due); dueBy[dk] = (dueBy[dk] || 0) + 1; });
+      const done = (k) => Object.entries(H[k] || {}).filter(([t]) => t !== '_due').reduce((a, [, v]) => a + v[0], 0);
+      const wrongs = P.wrongs().length; const revs = Object.entries(Mine.load()).filter(([, c]) => c.rev).filter(([id]) => this.has(id) || this.all().some((x) => x.id === id));
+      D.ap(h('div', { class: 'eyebrow' }, '本週複習'), h('h2', null, (mon.getMonth() + 1) + '/' + mon.getDate() + ' 這一週'),
+        h('p', { class: 'small muted' }, '題目會依照答對、答錯自動排下次出現的日子；這裡把這週每天會到期的題數、錯題和你標成待複習的條目排在一起。'));
+      D.ap(h('div', { class: 'row wk-acts' },
+        h('button', { class: 'btn pri', onclick: () => { showTab('practice'); P.view = null; P.sess = null; P.start(); } }, overdue ? '先複習到期的 ' + overdue + ' 題' : '開始今天的練習'),
+        wrongs ? h('button', { class: 'btn', onclick: () => { showTab('practice'); P.view = null; P._wrongMode = true; P.start(); } }, '練錯題（' + wrongs + '）') : null,
+        h('span', { class: 'sp' }), h('label', { class: 'small row', style: { gap: '6px' } }, '每天目標', h('select', { class: 'inp', 'aria-label': '每天練習題數目標', onchange: (e) => { store.set('week_goal', +e.target.value); this.renderDetail(); } }, [5, 10, 20, 30].map((n) => h('option', { value: n, selected: goal === n }, n + ' 題'))))));
+      D.ap(h('div', { class: 'wk-grid' }, days.map((x) => { const n = done(x.k); const due = (dueBy[x.k] || 0) + (x.today ? overdue : 0); const ok = n >= goal;
+        return h('div', { class: 'wk-day' + (x.today ? ' today' : '') + (x.past ? ' past' : '') }, h('div', { class: 'wk-dn' }, '一二三四五六日'[days.indexOf(x)] + '・' + (x.d.getMonth() + 1) + '/' + x.d.getDate()),
+          h('div', { class: 'small' }, x.past ? '' : '到期 ' + due + ' 題'), h('div', { class: 'small' }, '練了 ' + n + ' 題'), x.past || x.today ? h('div', { class: 'wk-st ' + (ok ? 'ok' : 'no') }, ok ? '✓ 達標' : x.today ? '還差 ' + (goal - n) : '未達標') : null); })));
+      const streak = (() => { let c = 0; for (let i = 0; i < 365; i++) { const k = day(+t0 - i * 864e5 + 12 * 36e5); if (done(k) >= goal) c++; else if (i > 0) break; } return c; })();
+      if (streak > 1) D.ap(h('p', { class: 'small' }, '已連續 ' + streak + ' 天達到每天目標。'));
+      D.ap(h('h3', { style: { marginTop: '16px' } }, '標成待複習的條目（' + revs.length + '）'));
+      if (!revs.length) D.ap(h('p', { class: 'small muted' }, '沒有。在任何條目上方按「標成待複習」就會出現在這裡，看完勾掉即可。'));
+      else D.ap(h('div', { class: 'wk-rev' }, revs.sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0)).map(([id, c]) => h('div', { class: 'row wk-rev-row' }, h('input', { type: 'checkbox', 'aria-label': '複習完了：' + (this.title(id) || c.t || id), onchange: () => { Mine.set(id, { rev: false }); toast('已從待複習移除'); this.renderDetail(); } }), h('button', { class: 'link', onclick: () => this.open(id) }, this.title(id) || c.t || id), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, '標記於 ' + new Date(c.ts || 0).toLocaleDateString('zh-TW'))))));
+      const tq = revs.map(([id]) => id).filter((id) => TQ[id]); if (tq.length) D.ap(h('button', { class: 'btn sm', style: { marginTop: '8px' }, onclick: () => this.techCards(tq, '本週待複習手法速查卡') }, '列印待複習手法的速查卡（' + tq.length + '）'));
     },
     // 部位地圖：點身體部位 → 該部位的整合表、肌肉、骨頭、手法、示意圖、練習
     bodyPage(D) {
@@ -4929,6 +4985,7 @@ window.MER_NOTES = {
       const D = clear(this.detail);
       if (this.editing) { this.renderForm(D); return; }
       if (this.selId === '__mine') { this.minePage(D); return; }
+      if (this.selId === '__week') { this.weekPage(D); return; }
       if (this.selId === '__body') { this.bodyPage(D); return; }
       if (this.selId === '__pdf') { this.pdfSettings(D); return; }
       if (this.selId === '__figs') { this.figGallery(D); return; }
@@ -6346,6 +6403,47 @@ const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down'
       ['arm', '<path d="M24 70 L36 70 L34 160 L22 196 L12 194 L22 158 Z M136 70 L124 70 L126 160 L138 196 L148 194 L138 158 Z"/>'], ['pelvis', '<path d="M48 170 L112 170 L116 202 L44 202 Z"/>'], ['thigh', '<path d="M46 204 L78 204 L76 280 L52 280 Z M82 204 L114 204 L108 280 L84 280 Z"/>'], ['leg', '<path d="M52 284 L76 284 L72 360 L80 372 L54 372 L56 360 Z M84 284 L108 284 L104 360 L106 372 L80 372 L88 360 Z"/>']];
     return '<svg viewBox="0 0 160 380" class="body-svg" role="group" aria-label="身體部位地圖">' + Z.map(([id, d]) => { const R = BODY_RG.find((x) => x.id === id); return '<g data-rg="' + id + '" tabindex="0" role="button" aria-label="' + R.name + '" class="bz' + (id === on ? ' on' : '') + '">' + d + '<title>' + R.name + '</title></g>'; }).join('') + '<text x="80" y="160" class="bz-note">背與腰在背面</text></svg>';
   }
+  // 手法計時器：一組「階段（名稱、秒數）」重複幾回；開著也能繼續捲動看手法頁
+  const TIMER_PRESETS = [
+    { k: 'mfr', n: '肌筋膜放鬆：持續 90 秒', ph: [['持續停住、等組織鬆開', 90]], r: 1, re: /肌筋膜放鬆|MFR|筋膜放鬆/ },
+    { k: 'hold30', n: '持續壓 30 秒', ph: [['按壓', 30]], r: 1, re: /持續壓|持續按壓|持續加壓|壓放/ },
+    { k: 'hold60', n: '持續壓 60 秒', ph: [['按壓', 60]], r: 1, re: /60 秒|30–60 秒|激痛點/ },
+    { k: 'met', n: 'MET：收縮 5 秒、放鬆 3 秒 × 3', ph: [['用力（約 20%）', 5], ['放鬆、吐氣', 3], ['帶到新的阻力點', 3]], r: 3, re: /MET|等長收縮|肌肉能量/ },
+    { k: 'trac', n: '牽引 20 秒 × 3', ph: [['牽引', 20], ['慢慢放回', 5]], r: 3, re: /牽引|拔伸/ },
+    { k: 'str', n: '伸展 30 秒 × 3', ph: [['伸展', 30], ['休息', 10]], r: 3, re: /伸展/ },
+    { k: 'rhy', n: '節律鬆動 30 秒 × 3', ph: [['節律擺動', 30], ['休息、重測', 10]], r: 3, re: /鬆動|Maitland|擺動/ },
+  ];
+  const Timer = {
+    el: null, st: null,
+    open(id) {
+      const md = (TQ[id] || {}).md || ''; const fit = TIMER_PRESETS.filter((p) => p.re.test(md)); const pre = fit[0] || TIMER_PRESETS[0];
+      this.close(); this.id = id; this.order = fit.concat(TIMER_PRESETS.filter((p) => !fit.includes(p)));
+      this.el = h('div', { class: 'tmr', role: 'dialog', 'aria-label': '手法計時器' }); document.body.ap(this.el); this.pick(pre);
+    },
+    close() { this.stop(); if (this.el) this.el.remove(); this.el = null; },
+    pick(p) { this.stop(); this.p = { n: p.n, ph: p.ph.map((x) => x.slice()), r: p.r }; this.st = { i: 0, round: 1, left: p.ph[0][1], run: false }; this.draw(); },
+    beep(f, ms) { try { const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.18, A.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.currentTime + ms / 1000); o.start(); o.stop(A.currentTime + ms / 1000); } catch (e) { } try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } },
+    start() { const S = this.st; if (S.done) { this.pick(this.p); this.start(); return; } S.run = true; this.beep(880, 120); let last = Date.now(); this.t = setInterval(() => { const n = Date.now(); if (n - last < 1000) return; last += 1000; this.tick(); }, 100); this.draw(); },
+    stop() { clearInterval(this.t); this.t = null; if (this.st) this.st.run = false; },
+    tick() {
+      const S = this.st, P = this.p; S.left--; if (S.left > 0) { if (S.left <= 3) this.beep(660, 80); this.draw(); return; }
+      S.i++; if (S.i >= P.ph.length) { S.i = 0; S.round++; }
+      if (S.round > P.r) { this.stop(); S.done = true; S.left = 0; this.beep(988, 400); setTimeout(() => this.beep(1318, 500), 450); this.draw(); return; }
+      S.left = P.ph[S.i][1]; this.beep(S.i === 0 ? 880 : 520, 250); this.draw();
+    },
+    draw() {
+      const E = this.el; if (!E) return; const S = this.st, P = this.p; clear(E);
+      const cur = P.ph[S.i] || P.ph[0]; const tot = cur[1]; const frac = S.done ? 1 : 1 - S.left / tot;
+      const ring = '<svg viewBox="0 0 120 120" class="tmr-ring" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tmr-bg"/><circle cx="60" cy="60" r="52" class="tmr-fg" style="stroke-dasharray:' + (2 * Math.PI * 52).toFixed(1) + ';stroke-dashoffset:' + ((1 - frac) * 2 * Math.PI * 52).toFixed(1) + '"/></svg>';
+      const big = h('div', { class: 'tmr-big' }); big.innerHTML = ring; big.ap(h('div', { class: 'tmr-num', 'aria-live': 'polite' }, S.done ? '完成' : String(S.left)));
+      const num = (lab, v, on) => h('label', { class: 'small tmr-f' }, lab, h('input', { type: 'number', min: 1, max: 600, value: v, class: 'inp', onchange: (e) => { on(Math.max(1, Math.min(600, +e.target.value || 1))); this.st = { i: 0, round: 1, left: P.ph[0][1], run: false }; this.draw(); } }));
+      E.ap(h('div', { class: 'row tmr-h' }, h('b', null, '⏱ ' + (TQ[this.id] ? TQ[this.id].name.replace(/（[^（）]*）$/, '').slice(0, 14) : '計時器')), h('span', { class: 'sp' }), h('button', { class: 'link', 'aria-label': '關閉計時器', onclick: () => this.close() }, '✕')),
+        h('select', { class: 'inp tmr-sel', 'aria-label': '計時方式', onchange: (e) => this.pick(this.order[+e.target.value]) }, this.order.map((p, i) => h('option', { value: i, selected: p.n === P.n }, p.n))),
+        h('div', { class: 'tmr-main' }, big, h('div', null, h('div', { class: 'tmr-ph' }, S.done ? '全部完成，重測疼痛與活動度' : cur[0]), h('div', { class: 'small muted' }, '第 ' + Math.min(S.round, P.r) + ' / ' + P.r + ' 回・' + P.ph.map((x) => x[0].replace(/（.*）/, '') + ' ' + x[1] + ' 秒').join(' → ')))),
+        h('div', { class: 'row tmr-btns' }, S.run ? h('button', { class: 'btn', onclick: () => { this.stop(); this.draw(); } }, '暫停') : h('button', { class: 'btn pri', onclick: () => this.start() }, S.done ? '再一次' : S.round > 1 || S.i > 0 || S.left < P.ph[0][1] ? '繼續' : '開始'), h('button', { class: 'btn', onclick: () => this.pick(this.p) }, '重設')),
+        S.run ? null : h('details', { class: 'tmr-cfg' }, h('summary', { class: 'small' }, '自訂秒數與回數'), h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, P.ph.map((x) => num(x[0].replace(/（.*）/, ''), x[1], (v) => (x[1] = v))), num('回數', P.r, (v) => (P.r = Math.min(20, v))))));
+    },
+  };
   // 我的收藏、待複習、個人筆記
   const Mine = {
     d: null, key() { return 'mine_' + (Auth.id || 'dev'); },
@@ -6587,7 +6685,7 @@ const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down'
     showTab(TABS.some((t) => t[0] === start) ? start : 'assess');
     Auth.init().then(() => { if (LOCKED) return; Notes.init(); Subs.init(); Cases.init(); });
   }
-  window.APP = { Assess, Ask, Chain, Sim, V3, KB, Notes, Subs, Auth, Cases, TX, Admin, Compare, Practice, Mine, Posture, TXFIX, TXLEC, Gate, showTab, LOCKED };
+  window.APP = { Assess, Ask, Chain, Sim, V3, KB, Notes, Subs, Auth, Cases, TX, Admin, Compare, Practice, Mine, Timer, Posture, TXFIX, TXLEC, Gate, showTab, LOCKED };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
