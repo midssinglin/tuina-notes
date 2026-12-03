@@ -4218,6 +4218,7 @@ window.MER_NOTES = {
     showExt(id) { showTab('v3d'); this.ensure(); this.setLayers({ muscle: true, bone: true, skin: false, meridian: false, point: false, sinew: false }); const go = () => { const f = this.extFids(id); if (!f.length) { this.focusMuscle(MUX[id].parent || MUX[id].p3d[0]); return; } this.inst.setCompare([{ kind: 'muscle', id: 'mx-' + id, fids: f, color: '#d9480f', label: MUX[id].name }, { kind: 'muscle', id: MUX[id].p3d[0], color: '#c9b8a8', label: '同肌群其他部分' }]); this.cmpOn = true; this.renderCmpBar(); };
       // 模型零件要等 3D 完全載入才查得到
       let n = 0; const wait = () => { if (this.inst && this.inst.isReady && this.inst.isReady()) go(); else if (n++ < 80) setTimeout(wait, 400); }; wait(); },
+    showPoints(ids) { showTab('v3d'); this.setLayers({ point: true, meridian: true, bone: true, skin: true, muscle: false, sinew: false }); const go = () => { this.inst.clear(); this.inst.select('point', ids, { focus: true, dist: 2.6, bothLabels: false }); }; this.whenReady(go); if (this.inst) go(); },
     showMuscles(ids) { showTab('v3d'); this.setLayers({ muscle: true, bone: true, skin: false, meridian: false, point: false, sinew: false }); const go = () => { this.inst.clear(); this.inst.select('muscle', ids, { focus: true, dist: 2.6 }); }; this.whenReady(go); if (this.inst) go(); },
     showMerMuscles(id) { const mn = (window.MER_NOTES || {})[id]; if (!mn) return; showTab('v3d'); this.setLayers({ muscle: true, bone: true, skin: false, meridian: true, point: false });
       const go = () => { this.inst.select('muscle', mn.muscles.filter((m) => MU[m]), { focus: true, dist: 3.0 }); }; this.whenReady(go); if (this.inst) go(); },
@@ -5044,12 +5045,15 @@ window.MER_NOTES = {
       const body = h('div', { class: 'prose', html: this.md(it.body, it.src) }); D.ap(body); this.bindRefs(body);
       if (nvId) { this.locBlock(D, '怎麼找、怎麼確認（觸診定位）', ((window.LOCATE || {}).nv || {})[nvId]); this.locMore(D, ((window.LOCATE || {}).nvx || {})[nvId] || []); this.pjFig(D, 'pj-nv-' + nvId.replace(/^n-/, ''), '走向圖（3D 模型投影）'); this.pjFig(D, 'pj-nm-' + nvId.replace(/^n-/, ''), '支配的肌肉（3D 模型投影）'); this.pjFig(D, 'pj-np-' + nvId.replace(/^n-/, ''), '沿線穴位（3D 模型投影）'); this.pjFig(D, 'pj-ne-' + nvId.replace(/^n-/, ''), '容易被壓的地方與周圍的肌肉（3D 模型投影）'); }
       if (mxId) this.pjFig(D, 'pj-mx-' + mxId);
+      if (!D.querySelector('figure.kb-fig')) this.autoFigs(D, it);
       if (((window.LOCATE || {}).sg || {})[it.id]) this.locBlock(D, '怎麼摸、怎麼數（觸診定位）', window.LOCATE.sg[it.id]); this.locMore(D, ((window.LOCATE || {}).sgx || {})[it.id] || []); if (/^sg-/.test(it.id)) this.pjFig(D, 'pj-sg-' + it.id.replace(/^sg-/, '').replace('c0-c1', 'c1'), '這一節的位置與同高度穴位（3D 模型投影）');
       const links = [];
       (it.muscles || []).forEach((m) => MU[m] && links.push(h('button', { class: 'chip', onclick: () => V3.focusMuscle(m) }, h('span', { class: 'dot t' }), MU[m].name)));
       (it.points || []).forEach((p) => PT[p] && links.push(h('button', { class: 'chip', onclick: () => V3.focusPoint(p) }, h('span', { class: 'dot j' }), PT[p].name)));
       (it.regions || []).forEach((r) => NODE[r] && links.push(h('button', { class: 'chip', onclick: () => Chain.highlight([r], r) }, '↔ ' + NODE[r].name)));
       if (links.length) D.ap(h('hr', { class: 'thin' }), h('div', { class: 'eyebrow' }, '相關（點選在 3D／連鎖圖查看）'), h('div', { class: 'chips', style: { marginTop: '6px' } }, links));
+      { const pts = (it.points || []).filter((p) => PT[p]); if (pts.length > 1) D.ap(h('div', { class: 'row', style: { marginTop: '8px', gap: '8px', flexWrap: 'wrap' } }, pts.length > 1 ? h('button', { class: 'btn sm', onclick: () => V3.showPoints(pts) }, '在 3D 一次標出這 ' + pts.length + ' 個穴位') : null)); }
+      if (/^ne-/.test(it.id)) { const nk = { 'occ-major': 'n-gon', tos: 'n-plexus', tarsal: 'n-tibial', morton: 'n-tibial' }[it.id.slice(3)] || 'n-' + it.id.slice(3); if ((window.NERVES3D || {})[nk]) D.ap(h('div', { class: 'row', style: { marginTop: '8px' } }, h('button', { class: 'btn sm pri', onclick: () => V3.focusNerve(nk) }, '在 3D 看這條神經的走向'), KB.has('nv:' + nk) ? h('button', { class: 'btn sm', onclick: () => this.open('nv:' + nk) }, '神經詳解頁') : null)); }
       const mots = (window.MOTIONS || []).filter((m) => (m.kb || []).includes(it.id));
       if (mots.length) D.ap(h('div', { class: 'eyebrow', style: { marginTop: '10px' } }, '3D 動作示範'), h('div', { class: 'chips', style: { marginTop: '4px' } }, mots.map((m) => h('button', { class: 'chip', onclick: () => V3.playMotion(m.id) }, '▶ ' + m.name))));
       if (mots.length) this.relFigBlock(D, [], figIdsIn(it.body), mots.map((m) => 'pj-mo-' + m.id));
@@ -5075,6 +5079,16 @@ window.MER_NOTES = {
       return ['**先摸骨性標誌**：起點在' + m.origin + '；止點在' + m.insertion + '。', '**擺位與觸診**：' + (m.palpation || '手指放在起止點之間的肌腹。'), '**收縮確認**：請客人做「' + act + '」並給一點阻力，手指下的肌腹會變硬、隆起；放鬆時再找條索與壓痛點。', pts.length ? '**附近穴位當定位點**：' + pts.map((x) => '[[p:' + x + ']]').join('、') + '。' : '', '**看位置圖**：下面的 3D 投影圖標出整條肌肉的範圍。'].filter(Boolean);
     },
     // 3D 投影的位置圖：直接顯示在詳解頁
+    // 沒有圖的頁：依這頁的肌肉、穴位（或激痛點、經筋代號）自動帶出最多 2 張現有示意圖
+    autoFigs(D, it) {
+      const F = window.KB_FIGS || {}; const c = []; const id = String(it.id); let m;
+      if ((m = /^tp-(.+)$/.exec(id))) { c.push('pj-mx-' + m[1], 'pj-mu-' + m[1]); const px = (MUX[m[1]] || {}).parent; if (px) c.push('pj-mu-' + px); }
+      if ((m = /^sc-([A-Z]{2})$/.exec(id))) c.push('pj-sw-' + m[1], 'pj-xl-' + m[1]);
+      (it.muscles || []).forEach((x) => c.push('pj-mu-' + x)); (it.points || []).forEach((x) => c.push('pj-pl-' + x));
+      const L = [...new Set(c)].filter((x) => F[x]).slice(0, 2); if (!L.length) return;
+      const box = h('div', { class: 'prose', html: this.md(L.map((x) => '[[fig:' + x + ']]').join('\n')) });
+      D.ap(h('h4', { class: 'ph' }, '相關示意圖（依這頁提到的肌肉、穴位自動帶出）'), box); this.bindRefs(box);
+    },
     pjFig(D, id, label) { if (!(window.KB_FIGS || {})[id]) return false; const box = h('div', { class: 'prose', html: this.md('[[fig:' + id + ']]') }); D.ap(h('h4', { class: 'ph' }, label || '位置圖（3D 模型投影）'), box); this.bindRefs(box); return true; },
     relFigBlock(D, names, skip, primary) {
       const F = window.KB_FIGS || {}; const pre = (primary || []).filter((x) => F[x] && !(skip || []).includes(x));
