@@ -908,6 +908,7 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 @media print { .tmr { display: none; } }
 .tmr-log { gap: 6px; margin: 4px 0 8px; align-items: center; }
 .tmr-log .inp { flex: 1 1 auto; min-width: 0; }
+.ics-sheet { max-width: 520px; }
 </style>
 </head>
 <body>
@@ -5498,7 +5499,7 @@ window.MER_NOTES = {
       const now = new Date(); now.setHours(0, 0, 0, 0);
       const up = src.filter((c) => { const d = parseLocal(c.appt); return d && d >= now && (d - now) / 864e5 <= 31; }).filter(hit).sort((a, b) => parseLocal(a.appt) - parseLocal(b.appt));
       if (up.length) {
-        E.ap(h('div', { class: 'eyebrow', style: { margin: '12px 0 6px' } }, '近期約診'));
+        E.ap(h('div', { class: 'row', style: { margin: '12px 0 6px' } }, h('div', { class: 'eyebrow' }, '近期約診'), h('span', { class: 'sp' }), h('button', { class: 'link small', title: '把近 31 天的約診存成行事曆檔，手機點開就能加入行事曆', onclick: () => this.icsDialog(up) }, '匯出到行事曆')));
         up.forEach((c) => E.ap(h('button', { class: 'case-item appt' + (this.sel === c.id ? ' on' : ''), onclick: () => this.open(c.id) }, h('span', { class: 'when mono' }, apptLabel(c.appt)), h('b', null, this.nm(c)), c._owner ? h('span', { class: 'small muted' }, '・' + c._owner) : null)));
       }
       const rows = src.filter(hit).sort((a, b) => (b.updated || 0) - (a.updated || 0));
@@ -5527,7 +5528,7 @@ window.MER_NOTES = {
         ro ? null : h('button', { class: 'btn sm', onclick: () => { this.editing = JSON.parse(JSON.stringify(c)); this.visitEdit = null; this.render(); } }, '編輯資料')));
       M.ap(h('dl', { class: 'kv' },
         h('dt', null, '手機'), h('dd', null, c.phone ? [this.ph(c), tel && !this.mask ? h('a', { class: 'link small', href: 'tel:' + tel, style: { marginLeft: '8px' } }, '撥打') : null] : '—'),
-        h('dt', null, '下次約診'), h('dd', null, c.appt ? h('b', null, apptLabel(c.appt)) : '—'),
+        h('dt', null, '下次約診'), h('dd', null, c.appt ? [h('b', null, apptLabel(c.appt)), h('button', { class: 'link small', style: { marginLeft: '8px' }, onclick: () => this.icsDialog([c]) }, '加到行事曆')] : '—'),
         h('dt', null, '上次病理'), h('dd', { class: 'pre' }, c.lastPath || '—'),
         h('dt', null, '處理進度'), h('dd', { class: 'pre' }, c.progress || '—'),
         c.note ? h('dt', null, '備註') : null, c.note ? h('dd', { class: 'pre' }, c.note) : null));
@@ -5571,6 +5572,32 @@ window.MER_NOTES = {
       if (!S.length) { M.ap(box); return; }
       const tl = h('ol', { class: 'trend-tl' }); S.slice().reverse().forEach((v) => tl.ap(h('li', null, h('b', { class: 'mono' }, v.d), v.snap.vas != null ? h('span', { class: 'badge t' }, '疼痛 ' + v.snap.vas) : null, (v.snap.top || []).map((t) => h('span', { class: 'badge' }, t.n.replace(/（.*?）/g, ''))))));
       box.ap(tl); M.ap(box);
+    },
+    // 約診 → .ics 行事曆檔（手機點開即可加入）；預設不把全名與病況寫進行事曆
+    icsDialog(list) {
+      list = list.filter((c) => parseLocal(c.appt)); if (!list.length) { toast('沒有約診時間'); return; }
+      const st = { rem: store.get('ics_rem', 60), full: false, dur: store.get('ics_dur', 60) };
+      const pad = (n) => String(n).padStart(2, '0'); const fmt = (d) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+      const esc2 = (t) => String(t).replace(/[\\,;]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
+      const build = () => { const now = new Date(); const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//tuina-notes//appt//ZH', 'CALSCALE:GREGORIAN'];
+        list.forEach((c) => { const d = parseLocal(c.appt); const timed = /T/.test(c.appt); const nm = st.full ? c.name || '客人' : (c.name || '客').slice(0, 1) + '○○';
+          L.push('BEGIN:VEVENT', 'UID:' + (c.id || 'c') + '-' + c.appt.replace(/\D/g, '') + '@tuina-notes', 'DTSTAMP:' + now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z'));
+          if (timed) { L.push('DTSTART:' + fmt(d), 'DTEND:' + fmt(new Date(+d + st.dur * 6e4))); } else { const e = new Date(+d + 864e5); L.push('DTSTART;VALUE=DATE:' + fmt(d).slice(0, 8), 'DTEND;VALUE=DATE:' + fmt(e).slice(0, 8)); }
+          L.push('SUMMARY:' + esc2('推拿約診：' + nm));
+          if (st.rem > 0) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc2('推拿約診：' + nm), 'TRIGGER:-PT' + st.rem + 'M', 'END:VALARM');
+          L.push('END:VEVENT'); });
+        L.push('END:VCALENDAR'); return L.join('\r\n') + '\r\n'; };
+      const save = () => { store.set('ics_rem', st.rem); store.set('ics_dur', st.dur); const blob = new Blob([build()], { type: 'text/calendar;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (list.length === 1 ? '約診-' + list[0].appt.slice(0, 10) : '近期約診-' + today()) + '.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('已下載行事曆檔（' + list.length + ' 筆），在手機或電腦上點開即可加入'); ov.remove(); };
+      const ov = h('div', { class: 'hx-ov', role: 'dialog', 'aria-label': '匯出到行事曆' });
+      ov.ap(h('div', { class: 'hx-sheet ics-sheet' }, h('h3', { style: { margin: '0 0 6px' } }, '匯出到行事曆（' + list.length + ' 筆）'),
+        h('ul', { class: 'small' }, list.slice(0, 8).map((c) => h('li', null, apptLabel(c.appt) + '　' + this.nm(c)))), list.length > 8 ? h('p', { class: 'small muted' }, '…等 ' + list.length + ' 筆') : null,
+        h('div', { class: 'row', style: { gap: '12px', flexWrap: 'wrap', margin: '8px 0' } },
+          h('label', { class: 'small row', style: { gap: '6px' } }, '提醒', h('select', { class: 'inp', onchange: (e) => (st.rem = +e.target.value) }, [[0, '不提醒'], [15, '15 分鐘前'], [60, '1 小時前'], [180, '3 小時前'], [1440, '1 天前']].map(([v, n]) => h('option', { value: v, selected: st.rem === v }, n)))),
+          h('label', { class: 'small row', style: { gap: '6px' } }, '時長', h('select', { class: 'inp', onchange: (e) => (st.dur = +e.target.value) }, [[30, '30 分鐘'], [60, '1 小時'], [90, '1.5 小時'], [120, '2 小時']].map(([v, n]) => h('option', { value: v, selected: st.dur === v }, n)))),
+          h('label', { class: 'small row', style: { gap: '6px' } }, h('input', { type: 'checkbox', onchange: (e) => (st.full = e.target.checked) }), '行事曆上顯示全名')),
+        h('p', { class: 'small muted' }, '預設只寫「推拿約診：王○○」，不寫電話與病況；行事曆常會同步到雲端，要寫全名請自行勾選。'),
+        h('div', { class: 'row', style: { gap: '8px' } }, h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: () => ov.remove() }, '取消'), h('button', { class: 'btn pri', onclick: save }, '下載行事曆檔'))));
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); }); document.body.ap(ov);
     },
     // 個案摘要：給自己複習、轉介或交接時用；可選擇遮蔽姓名與電話、只印最近幾次
     printSummary(c) {
@@ -6374,7 +6401,7 @@ window.MER_NOTES = {
     'tq-risk': { topic: '手法', name: '手法的風險分級', pool: () => (window.TECHS || []).filter((t) => t.risk).map((t) => t.id),
       make(id) { const t = TQ[id]; const lab = { 低: '低：可以自己做', 中: '中：要小心，注意禁忌', 高: '高：轉介、不自行操作' };
         return { stem: '「' + t.name.replace(/（[^（）]*）$/, '') + '」在本站的風險分級是？', ans: lab[t.risk] || lab['低'], opts: Object.values(lab).filter((x) => x !== (lab[t.risk] || lab['低'])), explain: ((/### 禁忌與注意\n([^\n#]+)/.exec(t.md || '') || [])[1] || '').slice(0, 160), go: ['kb', id] }; } },
-    'tq-order': { topic: '手法', name: '步驟排序', pool: () => (window.TECHS || []).filter((t) => tqSteps(t).length >= 4).map((t) => t.id),
+    'tq-order': { topic: '手法', name: '步驟排序', pool: () => (window.TECHS || []).filter((t) => !t.uo && tqSteps(t).length >= 4).map((t) => t.id),
       make(id) { const t = TQ[id]; const L = tqSteps(t); const k = Math.min(4, L.length); const st = Math.floor(Math.random() * Math.min(2, L.length - k + 1));
         const pick = L.slice(st, st + k); const lab = '甲乙丙丁'; const order = shuffle(pick.map((_, i) => i)); // order[j] = 第 j 個顯示的是第幾步
         const ans = pick.map((_, i) => lab[order.indexOf(i)]).join(' → ');
