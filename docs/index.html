@@ -956,6 +956,8 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .xp-cmp td, .xp-cmp th { font-size: 13px; min-width: 0; }
 .xp-down { color: var(--jade); font-weight: 600; }
 .xp-up { color: var(--tight); font-weight: 600; }
+.xp-tbl tr.xp-prev td:first-child { font-weight: 600; }
+.xp-was { display: block; font-size: 11px; color: var(--muted, #777); font-weight: 400; }
 </style>
 </head>
 <body>
@@ -2727,6 +2729,21 @@ window.POINTS = [
   { id: 'EX-LE7', name: '闌尾', mer: 'ST', loc: '小腿前外側，犢鼻下 5 寸（足三里下 2 寸），脛骨前嵴外一橫指', ind: '腹痛、消化不良', tn: '在脛前肌上按揉找壓痛點；右下腹痛、發燒請立即就醫，不以按壓代替診斷。', nx: 1, ex: 1 },
   { id: 'EX-LE10', name: '八風', mer: 'ST', loc: '足背，第 1–5 趾間趾蹼緣後方赤白肉際，左右共 8 穴', ind: '足背腫痛、腳趾麻木', tn: '拇指逐一按揉趾間；可配合足背撥揉。', nx: 1, ex: 1 },
   { id: 'EX-CA1', name: '子宮', mer: 'SP', loc: '下腹部，臍中下 4 寸，前正中線旁開 3 寸', ind: '經痛、月經不調', tn: '只輕揉；下腹敏感部位先說明，孕婦不做。', nx: 1, ex: 1 },
+  // 經外奇穴（BA 輪補，WHO 48 奇穴的體表穴）
+  { id: 'EX-HN2', name: '當陽', mer: 'GB', loc: '頭部，瞳孔直上，前髮際上 1 寸（頭臨泣上 0.5 寸）', ind: '頭痛、眩暈、目赤', tn: '指腹點揉，與頭臨泣一起處理前額頭痛。', nx: 1, ex: 1 },
+  { id: 'EX-HN6', name: '耳尖', mer: 'TE', loc: '耳廓向前對折時，耳廓上方的最高點', ind: '目赤腫痛、頭痛', tn: '拇食指輕捏耳尖揉 10–20 次；書中的刺血本站不做。', nx: 1, ex: 1 },
+  { id: 'EX-B4', name: '痞根', mer: 'BL', loc: '腰部，第 1 腰椎棘突下，後正中線旁開 3.5 寸（另有 T11、T12 下旁開 3.5 寸的說法）', ind: '腹脹、腰痛', tn: '腰方肌外上緣一帶按揉；常有條索。', nx: 1, ex: 1 },
+  { id: 'EX-B5', name: '下極俞', mer: 'GV', loc: '腰部，第 3 腰椎棘突下凹陷，後正中線上', ind: '腰痛、腹痛、小便不利', tn: '棘突間指腹按揉，不重壓棘突。', nx: 1, ex: 1 },
+  { id: 'EX-B6', name: '腰宜', mer: 'BL', loc: '腰部，第 4 腰椎棘突下，後正中線旁開約 3 寸', ind: '腰痛', tn: '豎脊肌外緣按揉，與腰眼一起處理下腰痛。', nx: 1, ex: 1 },
+  { id: 'EX-UE3', name: '中泉', mer: 'LI', loc: '手背，腕背橫紋上，陽谿與陽池連線中點凹陷（指總伸肌腱橈側）', ind: '胸悶、胃脘痛、腕痛', tn: '腕背指腹輕揉。', nx: 1, ex: 1 },
+  { id: 'EX-UE4', name: '中魁', mer: 'PC', loc: '中指背側，近側指間關節中點', ind: '噎膈、嘔吐、牙痛', tn: '指尖掐按或指腹揉。', nx: 1, ex: 1 },
+  { id: 'EX-UE5', name: '大骨空', mer: 'LU', loc: '拇指背側，指間關節中點', ind: '目痛、目翳', tn: '指尖掐按。', nx: 1, ex: 1 },
+  { id: 'EX-UE6', name: '小骨空', mer: 'HT', loc: '小指背側，近側指間關節中點', ind: '目赤腫痛、咽喉痛', tn: '指尖掐按。', nx: 1, ex: 1 },
+  { id: 'EX-LE1', name: '髖骨', mer: 'ST', loc: '大腿前面，梁丘兩旁各旁開 1.5 寸，一側 2 穴', ind: '膝痛、腿痛', tn: '股四頭肌下段兩側撥揉，與鶴頂、梁丘一起處理膝前痛。', nx: 1, ex: 1 },
+  { id: 'EX-LE8', name: '內踝尖', mer: 'KI', loc: '足內側，內踝最高點', ind: '小腿內側抽筋、牙痛', tn: '內踝骨面上輕揉，不重壓。', nx: 1, ex: 1 },
+  { id: 'EX-LE9', name: '外踝尖', mer: 'BL', loc: '足外側，外踝最高點', ind: '腳氣、牙痛、小腿外側抽筋', tn: '外踝骨面上輕揉，不重壓。', nx: 1, ex: 1 },
+  { id: 'EX-LE11', name: '獨陰', mer: 'KI', loc: '足底，第 2 趾遠側趾間關節橫紋中點', ind: '經痛、胸脅痛', tn: '拇指掐按；足底敏感先說明。', nx: 1, ex: 1 },
+  { id: 'EX-LE12', name: '氣端', mer: 'SP', loc: '足十趾尖端，距趾甲游離緣 0.1 寸，左右共 10 穴', ind: '足背腫痛、足趾麻木', tn: '逐趾指尖掐按；糖尿病足或循環不良者輕觸即可。', nx: 1, ex: 1 },
 ];
 
 /* 十二經筋（依課堂筆記整理；「結」= 經筋聚結於骨節處） */
@@ -5684,14 +5701,17 @@ window.MER_NOTES = {
       return h('fieldset', { class: 'visit-pain' }, h('legend', { class: 'small' }, '疼痛位置（點圖標記，再點一次移除）'), box, h('div', { class: 'row', style: { gap: '8px' } }, cnt, h('span', { class: 'sp' }), h('button', { type: 'button', class: 'btn sm', onclick: fromTf }, '從轉移痛反查帶入'), h('button', { type: 'button', class: 'btn sm', onclick: () => { v.pain = []; draw(); cnt.textContent = ''; } }, '清除')));
     },
     // 宣蟄人壓痛點：逐點記錄左右敏感度（－、+、++、+++），只記有查的點
-    xuanPick(v) {
+    xuanPick(v, prev) {
       v.xp = v.xp || {}; const n = () => Object.keys(v.xp).length;
+      const P = (prev && prev.xp) || {}; const pos = (a) => (a || []).some((x) => +x > 0); const lvT = (x) => (XUAN_LV.find(([k]) => k === (x || '')) || ['', ''])[1];
+      const prevKeys = Object.keys(P).filter((k) => pos(P[k])); const rgs = [];
       const cnt = h('span', { class: 'small muted' }, n() ? '已記錄 ' + n() + ' 點' : '');
       const sel = (key, i) => h('select', { class: 'inp xp-sel', 'aria-label': key + (i ? ' 右' : ' 左'), onchange: (e) => { const cur = v.xp[key] || ['', '']; cur[i] = e.target.value; if (cur[0] === '' && cur[1] === '') delete v.xp[key]; else v.xp[key] = cur; cnt.textContent = n() ? '已記錄 ' + n() + ' 點' : ''; } }, XUAN_LV.map(([k, t]) => h('option', { value: k, selected: ((v.xp[key] || [])[i] || '') === k }, t)));
       return h('details', { class: 'visit-xp', open: n() > 0 }, h('summary', { class: 'small' }, '宣蟄人壓痛點逐點紀錄（選填）　', cnt),
         h('p', { class: 'small muted' }, '照順序按壓、左右分開記：－ 不敏感、+ 輕度、++ 中度、+++ 高度。每個點怎麼按見「宣蟄人壓痛點逐點檢查法」。', h('button', { type: 'button', class: 'link small', onclick: () => KB.open('ax-xuan-ch19') }, '打開檢查法')),
-        XUAN_PTS.map(([rg, L]) => h('details', { class: 'xp-rg', open: L.some((k) => v.xp[rg + '｜' + k]) }, h('summary', { class: 'small' }, rg + '（' + L.filter((k) => v.xp[rg + '｜' + k]).length + '／' + L.length + '）'),
-          h('table', { class: 'xp-tbl' }, h('tr', null, h('th', null, '壓痛點'), h('th', null, '左'), h('th', null, '右')), L.map((k) => { const key = rg + '｜' + k; return h('tr', null, h('td', null, k), h('td', null, sel(key, 0)), h('td', null, sel(key, 1))); })))));
+        prevKeys.length ? h('p', { class: 'small' }, h('button', { type: 'button', class: 'btn sm', onclick: () => rgs.forEach(([d, has]) => (d.open = has)) }, '只展開上次有壓痛的區域（' + prevKeys.length + ' 點）'), h('span', { class: 'muted' }, '　上次（' + (prev.d || '') + '）的結果會標在點名旁，這次請重新按壓再記。')) : null,
+        XUAN_PTS.map(([rg, L]) => { const d = h('details', { class: 'xp-rg', open: L.some((k) => v.xp[rg + '｜' + k]) }, h('summary', { class: 'small' }, rg + '（' + L.filter((k) => v.xp[rg + '｜' + k]).length + '／' + L.length + '）'),
+          h('table', { class: 'xp-tbl' }, h('tr', null, h('th', null, '壓痛點'), h('th', null, '左'), h('th', null, '右')), L.map((k) => { const key = rg + '｜' + k; return h('tr', { class: pos(P[key]) ? 'xp-prev' : null }, h('td', null, k, pos(P[key]) ? h('span', { class: 'xp-was' }, '上次 左' + (lvT(P[key][0]) || '－') + ' 右' + (lvT(P[key][1]) || '－')) : null), h('td', null, sel(key, 0)), h('td', null, sel(key, 1))); }))); rgs.push([d, L.some((k) => pos(P[rg + '｜' + k]))]); return d; }));
     },
     xpSum(xp) { const c = [0, 0, 0, 0]; Object.values(xp || {}).forEach((a) => a.forEach((x) => { if (x !== '' && x != null) c[+x]++; })); return c; },
     // 一次就診的疼痛分數：處理前沒填時用評估快照的分數
@@ -6031,7 +6051,7 @@ window.MER_NOTES = {
         ta('treat', '處理內容', '例如：放鬆右腰方肌、髂腰肌；調整第一角度 A'),
         this.vasPick(v),
         this.painPick(v),
-        this.xuanPick(v),
+        this.xuanPick(v, (c.visits || []).filter((x, j) => j !== v.i && x.xp && Object.keys(x.xp).length && (!v.d || !x.d || x.d <= v.d))[0]),
         this.visitTq(v, c),
         ta('prog', '進度／下次重點', '例如：疼痛 7→3；下次檢查長短腳'),
         h('label', { class: 'small row', style: { gap: '6px' } }, h('input', { type: 'checkbox', checked: !!v.sync, onchange: (e) => (v.sync = e.target.checked) }), '同時更新「上次病理」與「處理進度」'),
