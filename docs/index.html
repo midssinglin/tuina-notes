@@ -826,6 +826,39 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .hc-hit { fill: transparent; }
 .hc-hit:hover { fill: var(--ink3); fill-opacity: .08; }
 .mine-backup { margin-top: 16px; }
+/* 個案：處理前後疼痛圖 */
+.pain-box { margin: 4px 0 10px; }
+.pc-svg { width: 100%; max-width: 560px; height: auto; display: block; }
+.pc-grid { stroke: var(--line); stroke-width: 1; }
+.pc-ax { font-size: 10.5px; fill: var(--ink3); }
+.pc-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.pc-line.pre { stroke: var(--tight); stroke-dasharray: 5 4; }
+.pc-line.post { stroke: var(--jade); }
+.pc-span { stroke: var(--ink3); stroke-width: 6; stroke-linecap: round; opacity: .18; }
+.pc-span.down { stroke: var(--jade); opacity: .3; }
+.pc-span.up { stroke: var(--tight); opacity: .3; }
+.pc-dot { stroke: var(--surface); stroke-width: 2; }
+.pc-dot.pre { fill: var(--tight); }
+.pc-dot.post { fill: var(--jade); }
+.pc-hit { fill: transparent; }
+.pc-hit:hover { fill: var(--ink3); fill-opacity: .08; }
+.pc-key::before { content: ''; display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+.pc-key.pre::before { border-top: 2px dashed var(--tight); }
+.pc-key.post::before { border-color: var(--jade); }
+.pc-tbl td, .pc-tbl th { font-size: 13px; }
+.pc-tbl caption { text-align: left; padding-bottom: 4px; }
+/* 手法速查卡 */
+.tc-sheet { max-width: 760px; }
+.tc-head { align-items: baseline; gap: 8px; }
+.tc-head h2 { margin: 6px 0 2px; }
+.tc-warn { background: var(--tight-soft); color: var(--tight); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.tc-sec h4 { margin: 12px 0 4px; font-size: 15px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.tc-sec .prose { font-size: 13.5px; line-height: 1.6; }
+.tc-sec .prose .kb-fig, .tc-sec .prose figure { display: none; }
+.tc-fig { margin: 10px 0; }
+.tc-fig svg { width: 100%; height: auto; max-height: 320px; }
+.tc-foot { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 6px; }
+@media print { body.hx-printing .tc-sec { break-inside: avoid-page; } body.hx-printing .tc-fig svg { max-height: 260px; } body.hx-printing .tc-sec .prose { font-size: 11pt; } }
 </style>
 </head>
 <body>
@@ -4616,6 +4649,24 @@ window.MER_NOTES = {
       this.all().forEach((x) => { String(x.body || '').replace(/\[\[fig:([\w-]+)\]\]/g, (m0, f) => { (U[f] = U[f] || []).includes(x.id) || U[f].push(x.id); return m0; }); });
       return (this._figUses = U);
     },
+    // 手法速查卡：目的、步驟、要點、禁忌與第一張示意圖排成一頁，可列印
+    techCard(id) {
+      const t = TQ[id]; if (!t) return; const md = t.md || ''; const parts = {}; md.split(/\n(?=### )/).forEach((b) => { const m = /^### (.+)\n([\s\S]*)$/.exec(b.trim()); if (m) parts[m[1].trim()] = m[2].trim(); });
+      const figs = (md.match(/\[\[fig:([^\]]+)\]\]/g) || []).map((x) => x.slice(6, -2)).filter((f) => (window.KB_FIGS || {})[f]); const fig = figs[0] || ((window.KB_FIGS || {})['pj-tq-' + id] ? 'pj-tq-' + id : null);
+      const strip = (x) => (x || '').replace(/^\[\[fig:[^\]]+\]\]\s*$/gm, '').trim();
+      const sec = (k, lab) => (parts[k] ? h('section', { class: 'tc-sec' }, h('h4', null, lab || k), h('div', { class: 'prose', html: this.md(strip(parts[k])) })) : null);
+      const mine = (Mine.get(id) || {}).note;
+      const ov = h('div', { class: 'hx-ov', role: 'dialog', 'aria-label': '手法速查卡' }); const close = () => { ov.remove(); document.body.classList.remove('hx-printing'); };
+      const fw = fig ? h('figure', { class: 'tc-fig' }) : null; if (fw) { fw.innerHTML = (window.KB_FIGS[fig] || {}).svg || ''; }
+      ov.ap(h('div', { class: 'hx-sheet tc-sheet' },
+        h('div', { class: 'row hx-bar' }, h('button', { class: 'btn pri', onclick: () => { document.body.classList.add('hx-printing'); window.print(); setTimeout(() => document.body.classList.remove('hx-printing'), 500); } }, '列印／存 PDF'), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: close }, '關閉')),
+        h('div', { class: 'row tc-head' }, h('h2', null, t.name), h('span', { class: 'sp' }), h('span', { class: 'badge ' + (t.risk === '高' ? 't' : t.risk === '中' ? 'y' : 'j') }, '風險' + (t.risk || '低')), h('span', { class: 'badge' }, t.group || '')),
+        t.risk === '高' ? h('p', { class: 'tc-warn' }, '高風險手法：本站不建議自行操作，先轉介或在合格指導下學習；以下步驟是安全的替代做法。') : null,
+        sec('目的與作用', '目的'), fw, sec('操作步驟', '步驟'), sec('要點與常見錯誤', '要點與常見錯誤'), sec('禁忌與注意', '禁忌與注意'),
+        mine ? h('section', { class: 'tc-sec' }, h('h4', null, '我的筆記'), h('p', { class: 'pre small' }, mine)) : null,
+        h('p', { class: 'small muted tc-foot' }, '推拿整復手札・' + today() + '・完整內容（適用情況、與課堂的關係、出處）請看網站')));
+      ov.addEventListener('click', (e) => { if (e.target === ov) close(); }); document.body.ap(ov);
+    },
     // 個人列：收藏、待複習、自己的筆記（存在這台裝置；登入後同步到帳號）
     personal() {
       const id = this.selId; if (!id || /^__/.test(id) || this.editing || this.special()) return; const it = this.all().find((x) => x.id === id); if (!it) return;
@@ -4627,7 +4678,8 @@ window.MER_NOTES = {
       const st = h('span', { class: 'small muted' }, c.note ? '已存' : '');
       const det = h('details', { class: 'det mine-det' }, h('summary', null, '我的筆記' + (c.note ? '（有內容）' : '')), ta, h('div', { class: 'row small muted' }, st, h('span', { class: 'sp' }), h('span', null, '存在' + (Auth.id && !Auth.dev ? '你的帳號（換裝置也看得到）' : '這台裝置'))));
       if (c.note && !this.isM()) det.open = true;
-      const bar = h('div', { class: 'mine-bar row' }, fav, rev, h('span', { class: 'sp' }), det);
+      const card = it.type === 'tech' && TQ[id] ? h('button', { class: 'btn sm', title: '把步驟、要點、禁忌與示意圖排成一張 A4，可列印或存 PDF 帶去上課', onclick: () => this.techCard(id) }, '列印速查卡') : null;
+      const bar = h('div', { class: 'mine-bar row' }, fav, rev, card, h('span', { class: 'sp' }), det);
       D.insertBefore(bar, D.firstChild);
     },
     minePage(D) {
@@ -5217,6 +5269,13 @@ window.MER_NOTES = {
       this.render();
     },
     useLocal() { if (Auth.id) store.set('caseLocal_' + Auth.id, true); this.writeFail = false; this.init(); },
+    // 處理前／處理後的疼痛分數（0–10），畫在「進展」的疼痛圖上
+    vasPick(v) {
+      const sel = (k, lab) => h('label', { style: { flex: '1 1 140px' } }, lab, h('select', { class: 'inp', onchange: (e) => (v[k] = e.target.value) }, [h('option', { value: '', selected: v[k] === '' || v[k] == null }, '沒記')].concat(Array.from({ length: 11 }, (_, i) => h('option', { value: i, selected: v[k] !== '' && v[k] != null && +v[k] === i }, i + (i === 0 ? '（不痛）' : i === 10 ? '（最痛）' : ''))))));
+      return h('div', { class: 'row' }, sel('vas0', '處理前疼痛（0–10）'), sel('vas1', '處理後疼痛（0–10）'));
+    },
+    // 一次就診的疼痛分數：處理前沒填時用評估快照的分數
+    vasOf(v) { const a = v.vas0 != null ? v.vas0 : v.snap && v.snap.vas != null ? v.snap.vas : null; return [a, v.vas1 != null ? v.vas1 : null]; },
     // 就診紀錄裡勾這次用的手法與效果（清單來自「這位客人的常用手法」）
     visitTq(v, c) {
       const ids = (c.techs || []).filter((id) => TQ[id]); if (!ids.length) return h('p', { class: 'small muted' }, '在下方「這位客人的常用手法」加入手法後，這裡可以勾選這次用了哪些、效果如何。');
@@ -5288,7 +5347,7 @@ window.MER_NOTES = {
     },
     openVisit(c, v) {
       this.editing = null; this.sel = c.id;
-      this.visitEdit = v ? JSON.parse(JSON.stringify(v)) : { d: today(), path: this.pending ? this.pending.path : '', assess: this.pending ? this.pending.assess : '', snap: this.pending ? this.pending.snap : null, treat: '', prog: '', next: c.appt || '', sync: true };
+      this.visitEdit = v ? JSON.parse(JSON.stringify(v)) : { d: today(), path: this.pending ? this.pending.path : '', assess: this.pending ? this.pending.assess : '', snap: this.pending ? this.pending.snap : null, vas0: this.pending && this.pending.snap && this.pending.snap.vas != null ? this.pending.snap.vas : '', vas1: '', treat: '', prog: '', next: c.appt || '', sync: true };
       this.render();
     },
     render() {
@@ -5388,6 +5447,7 @@ window.MER_NOTES = {
         v.path ? h('p', { class: 'small pre' }, h('b', null, '主訴／病理：'), v.path) : null,
         v.assess ? h('p', { class: 'small pre muted' }, v.assess) : null,
         v.treat ? h('p', { class: 'small pre' }, h('b', null, '處理：'), v.treat) : null,
+        v.vas0 != null || v.vas1 != null ? h('p', { class: 'small' }, h('b', null, '疼痛：'), (v.vas0 != null ? '處理前 ' + v.vas0 : '') + (v.vas0 != null && v.vas1 != null ? ' → ' : '') + (v.vas1 != null ? '處理後 ' + v.vas1 : '')) : null,
         v.tq && v.tq.length ? h('div', { class: 'chips', style: { margin: '4px 0' } }, h('span', { class: 'small' }, '手法：'), v.tq.filter((x) => TQ[x.id]).map((x) => h('button', { class: 'chip sm', onclick: () => KB.open(x.id) }, TQ[x.id].name.replace(/（[^（）]*）$/, '').slice(0, 18), x.e ? h('span', { class: 'badge ' + (x.e === 'up' ? 'j' : x.e === 'down' ? 't' : '') }, (TQ_EFF.find((e) => e[0] === x.e) || [])[1]) : null))) : null,
         v.prog ? h('p', { class: 'small pre' }, h('b', null, '進度／下次重點：'), v.prog) : null)));
       if (!ro) M.ap(h('div', { class: 'row', style: { marginTop: '16px' } }, h('span', { class: 'sp' }),
@@ -5395,16 +5455,10 @@ window.MER_NOTES = {
     },
     // 進展：把每次就診存的評估快照排成時間軸（疼痛分數、主要模式），並和上一次比哪些改善
     renderTrend(M, vs) {
-      const S = vs.filter((v) => v.snap).slice().reverse(); if (!S.length) return;
+      const S = vs.filter((v) => v.snap).slice().reverse(); const PV = vs.slice().reverse().filter((v) => this.vasOf(v).some((x) => x != null)); if (!S.length && !PV.length) return;
       const lab = (k, v) => (FIND[k] ? FIND[k].label + (FIND[k].side && v && v !== 'B' ? '（' + sideTxt(v) + '）' : '') : null);
-      const box = h('div', { class: 'card pad trend' }, h('div', { class: 'res-h' }, h('h3', null, '進展'), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, S.length + ' 次有評估紀錄')));
-      const pv = S.filter((v) => v.snap.vas != null);
-      if (pv.length) {
-        const W = 300, H = 90, n = pv.length, x = (i) => (n === 1 ? W / 2 : 24 + (i * (W - 48)) / (n - 1)), y = (v) => 12 + ((10 - v) * (H - 34)) / 10;
-        const pts = pv.map((v, i) => x(i) + ',' + y(v.snap.vas)).join(' ');
-        const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="trend-svg" role="img" aria-label="疼痛分數變化"><line x1="16" y1="' + y(0) + '" x2="' + (W - 16) + '" y2="' + y(0) + '" class="t-axis"/>' + (n > 1 ? '<polyline points="' + pts + '" class="t-line"/>' : '') + pv.map((v, i) => '<circle cx="' + x(i) + '" cy="' + y(v.snap.vas) + '" r="4" class="t-dot"/><text x="' + x(i) + '" y="' + (y(v.snap.vas) - 8) + '" class="t-num">' + v.snap.vas + '</text><text x="' + x(i) + '" y="' + (H - 4) + '" class="t-d">' + String(v.d).slice(5) + '</text>').join('') + '</svg>';
-        const w = h('div', { class: 'trend-chart' }); w.innerHTML = svg; box.ap(h('div', { class: 'small muted' }, '疼痛分數（0–10）'), w);
-      }
+      const box = h('div', { class: 'card pad trend' }, h('div', { class: 'res-h' }, h('h3', null, '進展'), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, (PV.length ? PV.length + ' 次有疼痛分數' : '') + (PV.length && S.length ? '・' : '') + (S.length ? S.length + ' 次有評估紀錄' : ''))));
+      if (PV.length) box.ap(this.painChart(PV));
       if (S.length > 1) {
         const a = S[S.length - 2].snap, b = S[S.length - 1].snap; const gone = [], same = [], added = [];
         Object.keys(a.sel || {}).forEach((k) => { if (/^(c_|r_)/.test(k)) return; const t = lab(k, a.sel[k]); if (t) (b.sel && b.sel[k] ? same : gone).push(t); });
@@ -5415,8 +5469,34 @@ window.MER_NOTES = {
           added.length ? h('div', { class: 'diff-row' }, h('span', { class: 'badge t' }, '新出現 ' + added.length), h('span', { class: 'small' }, added.join('、'))) : null,
           !gone.length && !added.length ? h('p', { class: 'small muted', style: { margin: '4px 0 0' } }, '兩次記錄的檢查結果相同。') : null);
       }
+      if (!S.length) { M.ap(box); return; }
       const tl = h('ol', { class: 'trend-tl' }); S.slice().reverse().forEach((v) => tl.ap(h('li', null, h('b', { class: 'mono' }, v.d), v.snap.vas != null ? h('span', { class: 'badge t' }, '疼痛 ' + v.snap.vas) : null, (v.snap.top || []).map((t) => h('span', { class: 'badge' }, t.n.replace(/（.*?）/g, ''))))));
       box.ap(tl); M.ap(box);
+    },
+    // 疼痛分數圖：每次就診一條「處理前 → 處理後」的線段，前後兩條折線看跨次的趨勢；下面列每個手法用過的那幾次疼痛平均降多少
+    painChart(PV) {
+      const n = PV.length, W = 360, H = 150, X0 = 30, X1 = 346, Y0 = 14, Y1 = 118;
+      const x = (i) => (n === 1 ? (X0 + X1) / 2 : X0 + 10 + (i * (X1 - X0 - 20)) / (n - 1)), y = (v) => Y1 - ((Y1 - Y0) * v) / 10;
+      const nm = (id) => (TQ[id] ? TQ[id].name.replace(/（[^（）]*）$/, '') : id);
+      const V = PV.map((v) => { const [a, b] = this.vasOf(v); return { v, a, b }; });
+      const line = (k, cls) => { let d = '', on = false; V.forEach((r, i) => { if (r[k] == null) { on = false; return; } d += (on ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r[k]).toFixed(1); on = true; }); return d ? '<path d="' + d + '" class="' + cls + '"/>' : ''; };
+      const step = n > 8 ? Math.ceil(n / 6) : 1;
+      let g = [0, 5, 10].map((t) => '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + y(t) + '" y2="' + y(t) + '" class="pc-grid"/><text x="' + (X0 - 6) + '" y="' + (y(t) + 4) + '" class="pc-ax" text-anchor="end">' + t + '</text>').join('');
+      g += V.map((r, i) => (r.a != null && r.b != null ? '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + y(r.a) + '" y2="' + y(r.b) + '" class="pc-span' + (r.b < r.a ? ' down' : r.b > r.a ? ' up' : '') + '"/>' : '')).join('');
+      g += line('a', 'pc-line pre') + line('b', 'pc-line post');
+      g += V.map((r, i) => { const tq = (r.v.tq || []).filter((t) => TQ[t.id]).map((t) => nm(t.id)).join('、'); const tip = r.v.d + '：' + (r.a != null ? '處理前 ' + r.a : '') + (r.a != null && r.b != null ? ' → ' : '') + (r.b != null ? '處理後 ' + r.b : '') + (tq ? '\n手法：' + tq : '');
+        return (r.a != null ? '<circle cx="' + x(i) + '" cy="' + y(r.a) + '" r="4.5" class="pc-dot pre"/>' : '') + (r.b != null ? '<circle cx="' + x(i) + '" cy="' + y(r.b) + '" r="4.5" class="pc-dot post"/>' : '') + (i % step === 0 || i === n - 1 ? '<text x="' + x(i) + '" y="' + (Y1 + 16) + '" class="pc-ax" text-anchor="middle">' + String(r.v.d).slice(5).replace('-', '/') + '</text>' : '') + '<rect x="' + (x(i) - 12) + '" y="' + Y0 + '" width="24" height="' + (Y1 - Y0 + 6) + '" class="pc-hit"><title>' + esc(tip) + '</title></rect>'; }).join('');
+      const w = h('div', { class: 'trend-chart pc' }); w.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="pc-svg" role="img" aria-label="每次就診處理前後的疼痛分數">' + g + '</svg>';
+      const last = V[V.length - 1], first = V[0]; const fa = first.a != null ? first.a : first.b, lb = last.b != null ? last.b : last.a;
+      const box = h('div', { class: 'pain-box' }, h('div', { class: 'row small', style: { gap: '14px', flexWrap: 'wrap' } }, h('b', null, '疼痛分數（0–10）'), h('span', { class: 'pc-key pre' }, '處理前'), h('span', { class: 'pc-key post' }, '處理後'), h('span', { class: 'muted' }, '直線段＝當次處理前到處理後的變化'),
+        n > 1 && fa != null && lb != null ? h('span', { class: 'sp' }) : null, n > 1 && fa != null && lb != null ? h('span', { class: 'badge ' + (lb < fa ? 'j' : lb > fa ? 't' : '') }, '第一次 ' + fa + ' → 最近 ' + lb) : null), w);
+      // 手法 × 疼痛變化
+      const T = {}; V.forEach((r, i) => { (r.v.tq || []).forEach((t) => { if (!TQ[t.id]) return; const o = T[t.id] || (T[t.id] = { n: 0, dd: [], nx: [], up: 0, dn: 0 }); o.n++; if (r.a != null && r.b != null) o.dd.push(r.b - r.a); const nx = V[i + 1]; if (nx && nx.a != null && (r.b != null || r.a != null)) o.nx.push(nx.a - (r.b != null ? r.b : r.a)); if (t.e === 'up') o.up++; if (t.e === 'down') o.dn++; }); });
+      const L = Object.entries(T).sort((a, b) => b[1].n - a[1].n); const avg = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length) : null); const f1 = (v) => (v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1));
+      if (L.length) box.ap(h('div', { class: 'tblwrap', style: { marginTop: '8px' } }, h('table', { class: 'cmp-tbl pc-tbl' }, h('caption', { class: 'small muted' }, '手法與疼痛變化（平均分數變化，負數＝下降；「到下次就診」是這次處理後到下次處理前的變化）'), h('tr', null, ['手法', '用過', '當次前→後', '到下次就診', '你標的效果'].map((t) => h('th', null, t))),
+        L.map(([id, o]) => h('tr', null, h('th', { scope: 'row' }, h('button', { class: 'link', title: nm(id), onclick: () => KB.open(id) }, nm(id).length > 14 ? nm(id).slice(0, 14) + '…' : nm(id))), h('td', null, o.n + ' 次'), h('td', null, f1(avg(o.dd)) + (o.dd.length ? '（' + o.dd.length + ' 次）' : '')), h('td', null, f1(avg(o.nx)) + (o.nx.length ? '（' + o.nx.length + ' 次）' : '')), h('td', null, (o.up ? '改善 ' + o.up : '') + (o.up && o.dn ? '・' : '') + (o.dn ? '變差 ' + o.dn : '') || '—')))),
+        h('p', { class: 'small muted', style: { margin: '4px 0 0' } }, '同一次通常會用好幾個手法，這張表只是把紀錄整理在一起，不能說明是哪個手法有效；次數少時參考就好。')));
+      return box;
     },
     renderPosture(M, c, ro) {
       const ps = c.posture || [];
@@ -5440,7 +5520,7 @@ window.MER_NOTES = {
       const ta = (k, lab, ph) => h('label', null, lab, h('textarea', { rows: 3, placeholder: ph || '', oninput: (e) => (v[k] = e.target.value) }, v[k] || ''));
       const f = h('form', { class: 'form visit-form', onsubmit: async (e) => {
         e.preventDefault();
-        const vv = { d: v.d || today(), path: v.path || '', assess: v.assess || '', treat: v.treat || '', prog: v.prog || '' }; if (v.snap) vv.snap = v.snap; if (v.tq && v.tq.length) vv.tq = v.tq.filter((x) => TQ[x.id]);
+        const vv = { d: v.d || today(), path: v.path || '', assess: v.assess || '', treat: v.treat || '', prog: v.prog || '' }; if (v.snap) vv.snap = v.snap; if (v.tq && v.tq.length) vv.tq = v.tq.filter((x) => TQ[x.id]); ['vas0', 'vas1'].forEach((k) => { if (v[k] !== '' && v[k] != null && !isNaN(+v[k])) vv[k] = +v[k]; });
         const cc = JSON.parse(JSON.stringify(c)); cc.visits = cc.visits || [];
         if (v.i != null) cc.visits[v.i] = vv; else cc.visits.push(vv);
         cc.visits.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
@@ -5454,6 +5534,7 @@ window.MER_NOTES = {
         ta('path', '主訴／病理', '例如：右下背痛三天，久坐加劇；右 PSIS 高'),
         v.assess ? ta('assess', '評估判讀（自動帶入，可修改）') : null,
         ta('treat', '處理內容', '例如：放鬆右腰方肌、髂腰肌；調整第一角度 A'),
+        this.vasPick(v),
         this.visitTq(v, c),
         ta('prog', '進度／下次重點', '例如：疼痛 7→3；下次檢查長短腳'),
         h('label', { class: 'small row', style: { gap: '6px' } }, h('input', { type: 'checkbox', checked: !!v.sync, onchange: (e) => (v.sync = e.target.checked) }), '同時更新「上次病理」與「處理進度」'),
