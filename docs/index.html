@@ -909,6 +909,7 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .tmr-log { gap: 6px; margin: 4px 0 8px; align-items: center; }
 .tmr-log .inp { flex: 1 1 auto; min-width: 0; }
 .ics-sheet { max-width: 520px; }
+.reassess { margin: 10px 0; } .reassess ul { margin: 4px 0; padding-left: 20px; }
 </style>
 </head>
 <body>
@@ -5537,6 +5538,7 @@ window.MER_NOTES = {
       this.renderPosture(M, c, ro);
       this.renderTechs(M, c, ro);
       const vs = (c.visits || []);
+      this.reassess(M, vs);
       this.renderTrend(M, vs);
       M.ap(h('hr', { class: 'thin' }), h('div', { class: 'eyebrow' }, '就診紀錄（' + vs.length + '）'));
       if (!vs.length) M.ap(h('p', { class: 'small muted' }, '還沒有就診紀錄。'));
@@ -5620,6 +5622,20 @@ window.MER_NOTES = {
       const opts = h('div', { class: 'row small cs-opts' }, h('label', { class: 'row', style: { gap: '6px' } }, h('input', { type: 'checkbox', checked: st.mask, onchange: (e) => { st.mask = e.target.checked; draw(); } }), '遮蔽姓名與電話'),
         h('label', { class: 'row', style: { gap: '6px' } }, '就診紀錄印', h('select', { class: 'inp', onchange: (e) => { st.n = +e.target.value; draw(); } }, [[5, '最近 5 次'], [10, '最近 10 次'], [999, '全部']].map(([v, n]) => h('option', { value: v, selected: st.n === v }, n)))));
       draw(); KB.printSheet('個案摘要', [opts, body], 'cs-sheet');
+    },
+    // 該重新評估了：最近 3 次處理前疼痛沒有下降、最近一次處理後反而更痛、或疼痛 8 分以上
+    reassessFlags(vs) {
+      const V = vs.slice().reverse().map((v) => { const [a, b] = this.vasOf(v); return { d: v.d, a, b }; }).filter((x) => x.a != null || x.b != null); const F = [];
+      const pre = V.filter((x) => x.a != null); if (pre.length >= 3) { const L3 = pre.slice(-3); if (L3[2].a >= L3[0].a) F.push('最近 3 次就診（' + L3.map((x) => x.d.slice(5)).join('、') + '）處理前的疼痛沒有下降（' + L3.map((x) => x.a).join(' → ') + '）'); }
+      const last = V[V.length - 1]; if (last && last.a != null && last.b != null && last.b > last.a) F.push('最近一次（' + last.d + '）處理後比處理前更痛（' + last.a + ' → ' + last.b + '）');
+      if (last && Math.max(last.a || 0, last.b || 0) >= 8) F.push('最近一次疼痛 ' + Math.max(last.a || 0, last.b || 0) + ' 分，屬於重度疼痛');
+      return F;
+    },
+    reassess(M, vs) {
+      const F = this.reassessFlags(vs); if (!F.length) return;
+      M.ap(h('div', { class: 'alert warn reassess', role: 'note' }, h('b', null, '建議重新評估或轉介'), h('ul', { class: 'small' }, F.map((x) => h('li', null, x))),
+        h('p', { class: 'small', style: { margin: '4px 0 6px' } }, '先排除紅旗症狀（夜間痛、發燒、體重減輕、進行性無力或麻木、大小便異常），再重新做一次完整評估；方向對了疼痛通常幾次內就會下降，沒有下降代表原因可能不在目前處理的地方。'),
+        h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, h('button', { class: 'btn sm pri', onclick: () => showTab('assess') }, '重新評估'), KB.has('k-redflag') ? h('button', { class: 'btn sm', onclick: () => KB.open('k-redflag') }, '看紅旗症狀') : null, KB.has('k-nv-redflag') ? h('button', { class: 'btn sm', onclick: () => KB.open('k-nv-redflag') }, '神經的紅旗') : null)));
     },
     // 疼痛分數圖：每次就診一條「處理前 → 處理後」的線段，前後兩條折線看跨次的趨勢；下面列每個手法用過的那幾次疼痛平均降多少
     painChart(PV) {
