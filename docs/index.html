@@ -916,6 +916,21 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .kb-thumb svg { width: 100%; height: 100%; display: block; }
 .kb-thumb svg text { display: none; }
 .kb-onlyfig { white-space: nowrap; }
+/* 轉移痛反查 */
+.tf-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 720px) { .tf-grid { grid-template-columns: 1fr; } }
+.tf-map { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 6px; }
+.tf-svg { width: 100%; height: auto; display: block; cursor: crosshair; }
+.tf-body { fill: #efe3d6; stroke: var(--ink3); }
+.tf-zone { fill: var(--tight); fill-opacity: .3; stroke: var(--tight); stroke-opacity: .5; stroke-dasharray: 3 3; pointer-events: none; }
+.tf-pt { fill: var(--weak); stroke: #fff; stroke-width: 2; pointer-events: none; }
+.tf-lab { font-size: 12px; fill: var(--ink3); text-anchor: middle; }
+.tf-list { padding-left: 20px; margin: 8px 0; }
+.tf-list li { margin-bottom: 8px; }
+.tf-head path, .tf-head ellipse { fill: #efe3d6; stroke: var(--ink3); }
+.tf-eye { fill: var(--ink3); pointer-events: none; }
+.tf-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+@media (max-width: 720px) { .tf-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -4542,7 +4557,7 @@ window.MER_NOTES = {
       root.ap(h('div', { class: 'sec-h' }, h('h2', null, '知識庫'), h('span', { class: 'muted small', id: 'kb-count' }), h('label', { class: 'small row kb-onlyfig', style: { gap: '4px', marginLeft: 'auto' } }, h('input', { type: 'checkbox', checked: !!this.onlyFig, onchange: (e) => { this.onlyFig = e.target.checked; this.renderList(); } }), '只看有圖的頁')));
       const search = h('input', { class: 'kb-search', id: 'kb-q', placeholder: '搜尋知識點、肌肉、穴位、經筋、逐字稿…（例如：薦椎、梨狀肌、跑者膝、風池）', value: this.q, oninput: (e) => { this.q = e.target.value.trim(); this.lim = 40; if (this.isM()) this.mview('list'); this.renderList(); } });
       this.addBtn = h('button', { class: 'btn pri', onclick: () => this.edit(null) }, '＋ 新增');
-      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), h('button', { class: 'btn', title: '沒有網路也能用：確認網站已存在這台裝置，並下載參考書 PDF', onclick: () => this.open('__offline') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⬇'), '離線包'), h('button', { class: 'btn', title: '點身體部位，一次看該部位的肌肉、骨頭、手法、示意圖與練習', onclick: () => this.open('__body') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🧍'), '部位地圖'), h('button', { class: 'btn', title: '你收藏、寫筆記或標成待複習的條目', onclick: () => this.open('__mine') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '★'), '我的收藏'), h('button', { class: 'btn', title: '本週要複習的題目、錯題與標成待複習的條目，排成一張清單', onclick: () => this.open('__week') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '▦'), '本週複習'), this.has('ax-changelog') ? h('button', { class: 'btn', title: '每一輪新增了哪些內容', onclick: () => this.open('ax-changelog') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🕒'), '更新紀錄') : null, this.addBtn)));
+      root.ap(h('div', { class: 'kb-top' }, search, h('div', { class: 'kb-acts' }, h('button', { class: 'btn', title: '客人說哪裡痛，從症狀找原因', onclick: () => this.open('sx-index') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🩺'), '症狀導覽'), h('button', { class: 'btn', title: '參考書 PDF 連結設定', onclick: () => this.open('__pdf') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '📖'), '參考書'), h('button', { class: 'btn', title: '全部示意圖，依經筋、經絡、穴位、骨頭、肌肉分類', onclick: () => this.open('__figs') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🖼'), '示意圖'), h('button', { class: 'btn', title: '沒有網路也能用：確認網站已存在這台裝置，並下載參考書 PDF', onclick: () => this.open('__offline') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '⬇'), '離線包'), h('button', { class: 'btn', title: '點身體部位，一次看該部位的肌肉、骨頭、手法、示意圖與練習', onclick: () => this.open('__body') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🧍'), '部位地圖'), h('button', { class: 'btn', title: '你收藏、寫筆記或標成待複習的條目', onclick: () => this.open('__mine') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '★'), '我的收藏'), h('button', { class: 'btn', title: '本週要複習的題目、錯題與標成待複習的條目，排成一張清單', onclick: () => this.open('__week') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '▦'), '本週複習'), h('button', { class: 'btn', title: '在人形圖上點客人痛的地方，列出可能的激痛點肌肉', onclick: () => this.open('__tpfind') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '✕'), '轉移痛反查'), this.has('ax-changelog') ? h('button', { class: 'btn', title: '每一輪新增了哪些內容', onclick: () => this.open('ax-changelog') }, h('span', { class: 'ic', 'aria-hidden': 'true' }, '🕒'), '更新紀錄') : null, this.addBtn)));
       this.root = root; this.filters = h('div', { class: 'kb-filters m-hide' }); this.subf = h('div', { class: 'kb-filters sub' });
       // 手機：篩選收合成一顆按鈕，避免清單被推到很下面
       this.fbtn = h('button', { class: 'btn kb-fbtn', 'aria-expanded': 'false', onclick: () => { const on = this.filters.classList.toggle('m-hide'); this.fbtn.setAttribute('aria-expanded', on ? 'false' : 'true'); this.fbtnLabel(); } });
@@ -4820,6 +4835,30 @@ window.MER_NOTES = {
         h('p', { class: 'small muted', style: { margin: '0 0 8px' } }, '把收藏、筆記、待複習、練習進度與錯題（含答錯原因）、練習紀錄、個案存成一個檔案。換手機、清瀏覽器資料前先下載一份；匯入時會合併，兩邊都有的條目保留較新的那份，不會整個覆蓋。備份檔含個案資料，請自己妥善保管。'),
         h('div', { class: 'row', style: { gap: '8px' } }, h('button', { class: 'btn pri sm', onclick: exp }, '下載備份檔'), h('button', { class: 'btn sm', onclick: () => fi.click() }, '從備份檔匯入'), fi));
     },
+    // 轉移痛反查：在前、後人形圖上點痛的位置 → 列出轉移痛範圍涵蓋這裡的肌肉（資料與激痛點人形圖同一份）
+    tpFindPage(D) {
+      const Z = window.TP_ZONES || {}; const st = this._tpf || (this._tpf = { pts: [], view: 'body' }); const HV = st.view === 'head';
+      const BY = (y) => 16 + (y - 20) * 0.93, VX = { f: 110, b: 260 }; const X = (v, dx) => (v === 'f' ? VX.f - dx : VX.b + dx);
+      const L = [[-7, 50], [-36, 64], [-44, 100], [-48, 140], [-50, 172], [-41, 174], [-38, 140], [-33, 102], [-29, 140], [-32, 175], [-28, 220], [-24, 258], [-22, 270], [-6, 270], [-8, 220], [-3, 186]];
+      const body = (cx) => { const P = L.concat(L.slice().reverse().map(([x, y]) => [-x, y])); return '<path d="M' + P.map(([x, y]) => (cx + x).toFixed(1) + ' ' + BY(y).toFixed(1)).join(' L') + ' Z" class="tf-body"/><circle cx="' + cx + '" cy="' + BY(36) + '" r="13" class="tf-body"/>'; };
+      const hzOf = (o) => o.hz || (o.head || {}).z || [];
+      const scoreH = (px, py) => { const R = []; Object.entries(Z).forEach(([mid, o]) => { let best = 9; hzOf(o).forEach(([zx, zy, rx, ry]) => { (zx < 185 ? [zx, 220 - zx] : [zx]).forEach((cx) => { const d = ((px - cx) / (rx + 5)) ** 2 + ((py - zy) / (ry + 5)) ** 2; if (d < best) best = d; }); }); if (best <= 1.3) R.push([mid, best]); }); return R.sort((a, b) => a[1] - b[1]); };
+      const score = (px, py) => { if (HV) return scoreH(px, py); const R = []; Object.entries(Z).forEach(([mid, o]) => { let best = 9; (o.z || []).forEach(([v, dx, y, rx, ry]) => { const zx = X(v, dx), zy = BY(y), ry2 = ry * 0.93; [zx, v === 'f' ? 2 * VX.f - zx : 2 * VX.b - zx].forEach((cx) => { const d = ((px - cx) / (rx + 4)) ** 2 + ((py - zy) / (ry2 + 4)) ** 2; if (d < best) best = d; }); }); if (best <= 1.3) R.push([mid, best]); }); return R.sort((a, b) => a[1] - b[1]); };
+      const hits = {}; st.pts.forEach(([x, y]) => score(x, y).forEach(([m, d]) => { hits[m] = Math.min(hits[m] == null ? 9 : hits[m], d); }));
+      const H = Object.entries(hits).sort((a, b) => a[1] - b[1]);
+      const zonesOf = (mid) => HV ? hzOf(Z[mid] || {}).map(([x, y, rx, ry]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" class="tf-zone"/>').join('') : ((Z[mid] || {}).z || []).map(([v, dx, y, rx, ry]) => '<ellipse cx="' + X(v, dx) + '" cy="' + BY(y) + '" rx="' + rx + '" ry="' + (ry * 0.93) + '" class="tf-zone"/>').join('');
+      const head = () => '<g class="tf-head"><path d="M92 168 L92 250 L128 250 L128 168 Z"/><ellipse cx="110" cy="110" rx="46" ry="58"/><ellipse cx="62" cy="112" rx="6" ry="12"/><ellipse cx="158" cy="112" rx="6" ry="12"/><path d="M226 168 L230 250 L292 250 L290 180 Z"/><path d="M226 168 Q196 120 214 74 Q240 40 284 50 Q306 60 312 84 L316 98 L326 118 L314 126 L316 140 L312 162 Q300 172 274 170 Q250 176 226 168 Z"/><ellipse cx="250" cy="118" rx="9" ry="15"/></g><ellipse cx="92" cy="104" rx="7" ry="3" class="tf-eye"/><ellipse cx="128" cy="104" rx="7" ry="3" class="tf-eye"/><ellipse cx="300" cy="104" rx="5" ry="3" class="tf-eye"/>';
+      const svg = '<svg viewBox="0 0 370 266" class="tf-svg" role="img" aria-label="點選疼痛位置的人形圖">' + (HV ? head() : body(VX.f) + body(VX.b)) + (H[0] ? zonesOf(H[0][0]) : '') + st.pts.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="5" class="tf-pt"/>').join('') + '<text x="110" y="262" class="tf-lab">' + (HV ? '正面' : '前面') + '</text><text x="260" y="262" class="tf-lab">' + (HV ? '右側面' : '後面') + '</text></svg>';
+      const wrap = h('div', { class: 'tf-map' }); wrap.innerHTML = svg; const sv = wrap.firstChild;
+      sv.addEventListener('click', (e) => { const r = sv.getBoundingClientRect(); const x = (e.clientX - r.left) * 370 / r.width, y = (e.clientY - r.top) * 266 / r.height; if (y > 252) return; st.pts.push([+x.toFixed(1), +y.toFixed(1)]); if (st.pts.length > 4) st.pts.shift(); this.renderDetail(); });
+      D.ap(h('div', { class: 'eyebrow' }, '轉移痛反查'), h('h2', null, '客人說痛在哪裡？'),
+        h('div', { class: 'chips', style: { margin: '6px 0' } }, [['body', '全身'], ['head', '頭頸放大']].map(([k, n]) => h('button', { class: 'chip sm' + (st.view === k ? ' on' : ''), 'aria-pressed': st.view === k ? 'true' : 'false', onclick: () => { st.view = k; st.pts = []; this.renderDetail(); } }, n))),
+        h('p', { class: 'small muted' }, '在人形圖上點痛的位置（最多 4 點，左右側都算），下面會列出轉移痛範圍涵蓋這些位置的肌肉，越前面越吻合。圖上紅色是第一名肌肉的轉移痛範圍。'),
+        h('div', { class: 'tf-grid' }, wrap, h('div', { class: 'tf-res' },
+          h('div', { class: 'row', style: { gap: '8px' } }, h('b', null, st.pts.length ? '可能的肌肉（' + H.length + '）' : '先在左邊點一下'), h('span', { class: 'sp' }), st.pts.length ? h('button', { class: 'btn sm', onclick: () => { st.pts = []; this.renderDetail(); } }, '清除') : null),
+          H.length ? h('ol', { class: 'tf-list' }, H.slice(0, 12).map(([mid]) => { const m = MU[mid]; const o = Z[mid]; return h('li', null, h('button', { class: 'link', onclick: () => this.open('mu:' + mid) }, m ? m.name : mid), h('div', { class: 'small muted' }, '轉移痛：' + o.t)); })) : st.pts.length ? h('p', { class: 'small muted' }, '這個位置沒有對應的肌肉，換個位置或多點幾處試試。') : null)),
+        h('p', { class: 'small muted', style: { marginTop: '10px' } }, '轉移痛只是線索：最後要在可能的肌肉上觸診，按到激痛點時重現客人熟悉的痛才算確認。夜間痛、發燒、進行性麻木無力等紅旗先轉介。'));
+    },
     // 本週複習：未來 7 天每天到期的題目、錯題、標成待複習的條目；每天練習是否達標
     weekPage(D) {
       Practice.load(); const P = Practice; const now = Date.now(); const day = (t) => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
@@ -5014,6 +5053,7 @@ window.MER_NOTES = {
       if (this.editing) { this.renderForm(D); return; }
       if (this.selId === '__mine') { this.minePage(D); return; }
       if (this.selId === '__week') { this.weekPage(D); return; }
+      if (this.selId === '__tpfind') { this.tpFindPage(D); return; }
       if (this.selId === '__body') { this.bodyPage(D); return; }
       if (this.selId === '__pdf') { this.pdfSettings(D); return; }
       if (this.selId === '__figs') { this.figGallery(D); return; }
