@@ -805,6 +805,11 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .case-tq { margin-top: 12px; }
 .case-tq .inp { flex: 1 1 220px; min-width: 0; }
 .case-tq-chip { display: inline-flex; align-items: center; gap: 6px; }
+.visit-tq { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; margin: 4px 0; }
+.visit-tq legend { padding: 0 4px; color: var(--ink2); }
+.visit-tq-row { align-items: center; gap: 8px; margin: 2px 0; }
+.wq-list > li { margin: 0 0 12px; break-inside: avoid; }
+.wq-opts { margin: 4px 0 0 18px; }
 </style>
 </head>
 <body>
@@ -5167,13 +5172,21 @@ window.MER_NOTES = {
       this.render();
     },
     useLocal() { if (Auth.id) store.set('caseLocal_' + Auth.id, true); this.writeFail = false; this.init(); },
+    // 就診紀錄裡勾這次用的手法與效果（清單來自「這位客人的常用手法」）
+    visitTq(v, c) {
+      const ids = (c.techs || []).filter((id) => TQ[id]); if (!ids.length) return h('p', { class: 'small muted' }, '在下方「這位客人的常用手法」加入手法後，這裡可以勾選這次用了哪些、效果如何。');
+      v.tq = v.tq || []; const nm = (id) => TQ[id].name.replace(/（[^（）]*）$/, '');
+      const row = (id) => { const cur = v.tq.find((x) => x.id === id); const cb = h('input', { type: 'checkbox', checked: !!cur, onchange: (e) => { if (e.target.checked) v.tq.push({ id, e: '' }); else v.tq = v.tq.filter((x) => x.id !== id); this.render(); } });
+        return h('div', { class: 'row small visit-tq-row' }, h('label', { class: 'row', style: { gap: '6px', flex: '1 1 220px' } }, cb, nm(id)), cur ? h('select', { class: 'inp', 'aria-label': nm(id) + ' 的效果', onchange: (e) => (cur.e = e.target.value) }, TQ_EFF.map(([k, n]) => h('option', { value: k, selected: cur.e === k }, n))) : null); };
+      return h('fieldset', { class: 'visit-tq' }, h('legend', { class: 'small' }, '這次用的手法與效果'), ids.map(row));
+    },
     // 這位客人的常用手法：點了就開手法頁；可從目前評估帶入建議手法
     renderTechs(M, c, ro) {
       const ids = (c.techs || []).filter((id) => TQ[id]);
       const upd = async (next) => { const cc = JSON.parse(JSON.stringify(c)); cc.techs = next; if (await this.save(cc)) { Object.assign(c, cc); if (this.mode === 'local') this.list = store.get(this.key(), []); this.render(); } };
       const nm = (t) => t.name.replace(/（[^（）]*）$/, '');
       const box = h('div', { class: 'case-tq' }, h('div', { class: 'eyebrow' }, '這位客人的常用手法（' + ids.length + '）'),
-        ids.length ? h('div', { class: 'chips' }, ids.map((id) => h('span', { class: 'chip sm case-tq-chip' }, h('button', { class: 'link', onclick: () => KB.open(id) }, h('span', { class: 'badge ' + (TQ[id].risk === '高' ? 't' : TQ[id].risk === '中' ? 'y' : 'j') }, TQ[id].risk || '低'), ' ', nm(TQ[id])), ro ? null : h('button', { class: 'link small', 'aria-label': '移除 ' + nm(TQ[id]), onclick: () => upd(ids.filter((x) => x !== id)) }, '✕')))) : h('p', { class: 'small muted' }, '還沒有。把這位客人常用、有效的手法加進來，下次一點就能複習做法與禁忌。'));
+        ids.length ? h('div', { class: 'chips' }, ids.map((id) => { const used = (c.visits || []).map((v) => (v.tq || []).find((x) => x.id === id)).filter(Boolean); const up = used.filter((x) => x.e === 'up').length, dn = used.filter((x) => x.e === 'down').length; return h('span', { class: 'chip sm case-tq-chip' }, h('button', { class: 'link', onclick: () => KB.open(id) }, h('span', { class: 'badge ' + (TQ[id].risk === '高' ? 't' : TQ[id].risk === '中' ? 'y' : 'j') }, TQ[id].risk || '低'), ' ', nm(TQ[id])), used.length ? h('span', { class: 'small muted', title: '就診紀錄中用過的次數與效果' }, '用 ' + used.length + ' 次' + (up ? '・改善 ' + up : '') + (dn ? '・變差 ' + dn : '')) : null, ro ? null : h('button', { class: 'link small', 'aria-label': '移除 ' + nm(TQ[id]), onclick: () => upd(ids.filter((x) => x !== id)) }, '✕')); })) : h('p', { class: 'small muted' }, '還沒有。把這位客人常用、有效的手法加進來，下次一點就能複習做法與禁忌。'));
       if (!ro) {
         const dl = h('datalist', { id: 'case-tq-list' }, (window.TECHS || []).map((t) => h('option', { value: nm(t) })));
         const inp = h('input', { class: 'inp', list: 'case-tq-list', placeholder: '輸入手法名稱加入，例如：肌筋膜放鬆、腰椎側臥 MET', 'aria-label': '加入手法' });
@@ -5330,6 +5343,7 @@ window.MER_NOTES = {
         v.path ? h('p', { class: 'small pre' }, h('b', null, '主訴／病理：'), v.path) : null,
         v.assess ? h('p', { class: 'small pre muted' }, v.assess) : null,
         v.treat ? h('p', { class: 'small pre' }, h('b', null, '處理：'), v.treat) : null,
+        v.tq && v.tq.length ? h('div', { class: 'chips', style: { margin: '4px 0' } }, h('span', { class: 'small' }, '手法：'), v.tq.filter((x) => TQ[x.id]).map((x) => h('button', { class: 'chip sm', onclick: () => KB.open(x.id) }, TQ[x.id].name.replace(/（[^（）]*）$/, '').slice(0, 18), x.e ? h('span', { class: 'badge ' + (x.e === 'up' ? 'j' : x.e === 'down' ? 't' : '') }, (TQ_EFF.find((e) => e[0] === x.e) || [])[1]) : null))) : null,
         v.prog ? h('p', { class: 'small pre' }, h('b', null, '進度／下次重點：'), v.prog) : null)));
       if (!ro) M.ap(h('div', { class: 'row', style: { marginTop: '16px' } }, h('span', { class: 'sp' }),
         h('button', { class: 'btn sm', onclick: async (e) => { const b = e.currentTarget; if (b.dataset.armed) { if (await this.remove(c.id)) { toast('已刪除個案'); this.sel = null; this.render(); } } else { b.dataset.armed = '1'; b.textContent = '再按一次確認刪除「' + this.nm(c) + '」'; b.style.color = 'var(--tight)'; } } }, '刪除個案')));
@@ -5381,7 +5395,7 @@ window.MER_NOTES = {
       const ta = (k, lab, ph) => h('label', null, lab, h('textarea', { rows: 3, placeholder: ph || '', oninput: (e) => (v[k] = e.target.value) }, v[k] || ''));
       const f = h('form', { class: 'form visit-form', onsubmit: async (e) => {
         e.preventDefault();
-        const vv = { d: v.d || today(), path: v.path || '', assess: v.assess || '', treat: v.treat || '', prog: v.prog || '' }; if (v.snap) vv.snap = v.snap;
+        const vv = { d: v.d || today(), path: v.path || '', assess: v.assess || '', treat: v.treat || '', prog: v.prog || '' }; if (v.snap) vv.snap = v.snap; if (v.tq && v.tq.length) vv.tq = v.tq.filter((x) => TQ[x.id]);
         const cc = JSON.parse(JSON.stringify(c)); cc.visits = cc.visits || [];
         if (v.i != null) cc.visits[v.i] = vv; else cc.visits.push(vv);
         cc.visits.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
@@ -5395,6 +5409,7 @@ window.MER_NOTES = {
         ta('path', '主訴／病理', '例如：右下背痛三天，久坐加劇；右 PSIS 高'),
         v.assess ? ta('assess', '評估判讀（自動帶入，可修改）') : null,
         ta('treat', '處理內容', '例如：放鬆右腰方肌、髂腰肌；調整第一角度 A'),
+        this.visitTq(v, c),
         ta('prog', '進度／下次重點', '例如：疼痛 7→3；下次檢查長短腳'),
         h('label', { class: 'small row', style: { gap: '6px' } }, h('input', { type: 'checkbox', checked: !!v.sync, onchange: (e) => (v.sync = e.target.checked) }), '同時更新「上次病理」與「處理進度」'),
         h('div', { class: 'row' }, h('button', { class: 'btn pri', type: 'submit' }, '儲存'), h('button', { class: 'btn', type: 'button', onclick: () => { this.visitEdit = null; this.render(); } }, '取消'),
@@ -6126,6 +6141,7 @@ window.MER_NOTES = {
   // ===== 部位地圖、練習依部位出題、示意圖部位篩選共用的部位定義 =====
   const TQ_BOOKS = [['Greenman', /Greenman/], ['Chaitow（MET）', /Muscle Energy Techniques|Chaitow《/], ['NMT', /Neuromuscular Techniques/], ['Kendall', /Kendall/], ['Trail Guide', /Trail Guide/], ['Maitland', /Maitland/], ['McGill', /McGill/], ['Shacklock', /Shacklock/], ['Janda', /Janda/], ['Sahrmann', /Sahrmann/], ['Bergmann', /Bergmann|Chiropractic Technique/], ['《推拿手法學》', /推拿手法學/], ['經筋類書', /經筋|薛立功|黃敬偉/], ['整脊／整復類書', /整脊醫學|整復醫學|脊椎手療法|四肢手療法|中國整脊學/], ['宣蟄人', /宣蟄人|軟組織外科/], ['古籍', /醫宗金鑑|靈樞|素問/]];
   function TQ_BOOK(t) { if (!t) return null; if (t._bk !== undefined) return t._bk; const src = ((/### 出處\n([\s\S]*?)(\n### |$)/.exec(t.md || '') || [])[1] || '') + ' ' + t.name; const hit = TQ_BOOKS.find(([, re]) => re.test(src)); t._bk = hit ? hit[0] : null; return t._bk; }
+const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down', '變差']];
   const BODY_RG = [
     { id: 'head', name: '頭頸', ax: 'head-neck', mreg: ['頭面', '頸'], treg: ['head', 'occ', 'cspine'], bones: ['bn-frontal', 'bn-temporal', 'bn-occipital', 'bn-mandible', 'bn-hyoid', 'bn-cspine'], cmp: ['sx-neck', 'sx-headache', 'ax-compare-neck', 'ax-compare-headache', 'ax-compare-jaw', 'ax-compare-dizzy'], ptre: /頭|額|眉|目|眼|鼻|口|唇|頰|耳|顳|頦|下頷|下頜|頸|項|枕|乳突|喉/, fre: /頭|頸|枕|顳|顎|下頷|臉|面|眼|耳|斜角|胸鎖乳突|C[1-7]\b/ },
     { id: 'shoulder', name: '肩與上背', ax: 'shoulder', mreg: ['頸肩', '肩'], treg: ['shoulder', 'scap'], bones: ['bn-clavicle', 'bn-scapula', 'bn-humerus', 'bn-sternum'], cmp: ['sx-shoulder', 'ax-compare-shoulder', 'ax-compare-scapula'], ptre: /肩|肩胛|鎖骨|腋/, fre: /肩|肩胛|鎖骨|旋轉肌|盂肱|斜方/ },
@@ -6207,7 +6223,7 @@ window.MER_NOTES = {
     // 錯題清單：重新產生題幹與答案，顯示自己寫的原因
     wrongList(R) {
       const L = this.wrongs().sort((a, b) => (b[1].wt || 0) - (a[1].wt || 0));
-      R.ap(h('div', { class: 'row', style: { marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, '錯題清單（' + L.length + '）'), h('span', { class: 'sp' }), L.length ? h('button', { class: 'btn pri sm', onclick: () => { this.view = null; this._wrongMode = true; this.start(); } }, '練錯題') : null, h('button', { class: 'btn sm', onclick: () => { this.view = null; this.render(); } }, '回到主題')));
+      R.ap(h('div', { class: 'row', style: { marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, '錯題清單（' + L.length + '）'), h('span', { class: 'sp' }), L.length ? h('button', { class: 'btn pri sm', onclick: () => { this.view = null; this._wrongMode = true; this.start(); } }, '練錯題') : null, L.length ? h('button', { class: 'btn sm', title: '把錯題排成一張可列印的複習卷，答案與答錯原因在最後', onclick: () => this.printWrong(L) }, '列印錯題卷') : null, h('button', { class: 'btn sm', onclick: () => { this.view = null; this.render(); } }, '回到主題')));
       if (!L.length) { R.ap(h('p', { class: 'muted small' }, '目前沒有錯題。答錯的題目會自動加進來，連續答對幾次後移出。')); return; }
       L.forEach(([k, v]) => { const [t, ...rest] = k.split(':'); let q = null; try { q = PQ[t].make(rest.join(':')); } catch (e) { q = null; } if (!q) return;
         R.ap(h('div', { class: 'card pad prac-wrong' }, h('div', { class: 'row small' }, h('span', { class: 'badge' }, PQ[t].name), h('span', { class: 'muted' }, '答錯 ' + (v.w || 1) + ' 次・' + new Date(v.wt || v.t || 0).toLocaleDateString('zh-TW')), h('span', { class: 'sp' }),
@@ -6215,6 +6231,18 @@ window.MER_NOTES = {
           h('b', null, q.stem), q.ctx ? h('p', { class: 'small pre prac-ctx' }, q.ctx.length > 160 ? q.ctx.slice(0, 160) + '…' : q.ctx) : null,
           h('p', { class: 'small' }, '答案：', h('b', null, q.ans)), this.noteBox(k),
           q.go && q.go[0] === 'kb' ? h('button', { class: 'btn sm', onclick: () => KB.open(q.go[1]) }, '看詳解') : null)); });
+    },
+    printWrong(L) {
+      const Q = []; L.forEach(([k, v]) => { const [t, ...rest] = k.split(':'); let q = null; try { q = PQ[t].make(rest.join(':')); } catch (e) { q = null; } if (q && !q.fig && !q.img) Q.push({ q, v, t }); });
+      const ov = h('div', { class: 'hx-ov', role: 'dialog', 'aria-label': '錯題卷' }); const close = () => { ov.remove(); document.body.classList.remove('hx-printing'); };
+      const ABC = 'ABCDEF';
+      ov.ap(h('div', { class: 'hx-sheet' },
+        h('div', { class: 'row hx-bar' }, h('button', { class: 'btn pri', onclick: () => { document.body.classList.add('hx-printing'); window.print(); setTimeout(() => document.body.classList.remove('hx-printing'), 500); } }, '列印／存 PDF'), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: close }, '關閉')),
+        h('h2', null, '錯題複習卷'), h('p', { class: 'small muted' }, today() + '・共 ' + Q.length + ' 題（看圖題請在網站上練）'),
+        h('ol', { class: 'wq-list' }, Q.map(({ q }) => { const opts = shuffle([q.ans].concat(q.opts)); q._o = opts; return h('li', null, h('b', null, q.stem), q.ctx ? h('div', { class: 'small pre' }, q.ctx.length > 200 ? q.ctx.slice(0, 200) + '…' : q.ctx) : null, h('ol', { class: 'wq-opts', type: 'A' }, opts.map((o) => h('li', null, o)))); })),
+        h('h3', { class: 'ph' }, '答案與答錯原因'),
+        h('ol', { class: 'small' }, Q.map(({ q, v }) => h('li', null, ABC[q._o.indexOf(q.ans)] + '．' + q.ans, v.note ? h('span', { class: 'muted' }, '　｜ ' + v.note) : null)))));
+      document.body.ap(ov);
     },
     stats() {
       const by = {}; P_TOPICS.forEach((t) => (by[t] = { n: 0, seen: 0, ok: 0, tries: 0, due: 0, master: 0 }));
