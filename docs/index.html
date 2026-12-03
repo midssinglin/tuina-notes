@@ -906,6 +906,8 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .tmr-f .inp { width: 76px; }
 @media (prefers-reduced-motion: reduce) { .tmr-fg { transition: none; } }
 @media print { .tmr { display: none; } }
+.tmr-log { gap: 6px; margin: 4px 0 8px; align-items: center; }
+.tmr-log .inp { flex: 1 1 auto; min-width: 0; }
 </style>
 </head>
 <body>
@@ -6223,6 +6225,8 @@ window.MER_NOTES = {
   const ALLMU = () => window.MUSCLES.concat((window.MUSCLES_EXT || []).map((m) => ({ id: m.id, name: m.name, region: m.region, origin: m.origin, insertion: m.insertion, action: m.action, nerve: m.nerve, ext: true })));
   const MUQ = (id) => MU[id] || ALLMU().find((m) => m.id === id);
   const goMu = (id) => (MU[id] ? ['muscle', id] : ['kb', 'mx-' + id]);
+  // 手法的操作步驟（去掉編號、粗體與連結），給步驟排序題用
+  const tqSteps = (t) => { if (!t) return []; if (t._steps) return t._steps; const m = /### 操作步驟\n([\s\S]*?)(?:\n### |$)/.exec(t.md || ''); const L = m ? m[1].split('\n').filter((x) => /^- \d+\)/.test(x)).map((x) => x.replace(/^- \d+\)\s*/, '').replace(/\*\*/g, '').replace(/\[\[[a-z]+:[^\]]+\]\]/g, '').replace(/\s+/g, ' ').trim()).filter((x) => x.length >= 6 && !/^(書中|注意|另|也可|若|如果|備註|補充|參考|其他)/.test(x)) : []; return (t._steps = L.map((x) => (x.length > 70 ? x.slice(0, 70) + '…' : x))); };
   const PQ = {
     // 每種題型：topic、pool()＝所有題目 id、make(id)＝題目
     'pt-loc': { topic: '穴位', name: '穴位定位', pool: () => window.POINTS.filter((p) => p.loc).map((p) => p.id),
@@ -6370,6 +6374,12 @@ window.MER_NOTES = {
     'tq-risk': { topic: '手法', name: '手法的風險分級', pool: () => (window.TECHS || []).filter((t) => t.risk).map((t) => t.id),
       make(id) { const t = TQ[id]; const lab = { 低: '低：可以自己做', 中: '中：要小心，注意禁忌', 高: '高：轉介、不自行操作' };
         return { stem: '「' + t.name.replace(/（[^（）]*）$/, '') + '」在本站的風險分級是？', ans: lab[t.risk] || lab['低'], opts: Object.values(lab).filter((x) => x !== (lab[t.risk] || lab['低'])), explain: ((/### 禁忌與注意\n([^\n#]+)/.exec(t.md || '') || [])[1] || '').slice(0, 160), go: ['kb', id] }; } },
+    'tq-order': { topic: '手法', name: '步驟排序', pool: () => (window.TECHS || []).filter((t) => tqSteps(t).length >= 4).map((t) => t.id),
+      make(id) { const t = TQ[id]; const L = tqSteps(t); const k = Math.min(4, L.length); const st = Math.floor(Math.random() * Math.min(2, L.length - k + 1));
+        const pick = L.slice(st, st + k); const lab = '甲乙丙丁'; const order = shuffle(pick.map((_, i) => i)); // order[j] = 第 j 個顯示的是第幾步
+        const ans = pick.map((_, i) => lab[order.indexOf(i)]).join(' → ');
+        const perms = new Set([ans]); let guard = 0; while (perms.size < 4 && guard++ < 50) perms.add(shuffle(pick.map((_, i) => lab[i])).join(' → '));
+        return { stem: '「' + t.name.replace(/（[^（）]*）$/, '') + '」' + (st ? '從第 ' + (st + 1) + ' 步開始，' : '') + '這幾步的正確順序是？', ctx: order.map((i, j) => lab[j] + '．' + pick[i]).join('\n'), ans, opts: [...perms].filter((x) => x !== ans), explain: '正確順序：' + pick.map((x, i) => (st + i + 1) + ') ' + x.slice(0, 40) + (x.length > 40 ? '…' : '')).join('　'), go: ['kb', id] }; } },
     'tq-book': { topic: '手法', name: '手法出自哪本書', pool: () => (window.TECHS || []).filter((t) => TQ_BOOK(t)).map((t) => t.id),
       make(id) { const t = TQ[id]; const b = TQ_BOOK(t); const oth = TQ_BOOKS.map((x) => x[0]).filter((x) => x !== b);
         return { stem: '「' + t.name.replace(/（[^（）]*）$/, '') + '」主要整理自哪一本書？', ans: b, opts: shuffle(oth).slice(0, 3), explain: '分類：' + t.group + '。' + (t.use ? '適用：' + t.use.slice(0, 80) : ''), go: ['kb', id] }; } },
@@ -6421,7 +6431,7 @@ const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down'
       this.el = h('div', { class: 'tmr', role: 'dialog', 'aria-label': '手法計時器' }); document.body.ap(this.el); this.pick(pre);
     },
     close() { this.stop(); if (this.el) this.el.remove(); this.el = null; },
-    pick(p) { this.stop(); this.p = { n: p.n, ph: p.ph.map((x) => x.slice()), r: p.r }; this.st = { i: 0, round: 1, left: p.ph[0][1], run: false }; this.draw(); },
+    pick(p) { this.stop(); this.logged = false; this.p = { n: p.n, ph: p.ph.map((x) => x.slice()), r: p.r }; this.st = { i: 0, round: 1, left: p.ph[0][1], run: false }; this.draw(); },
     beep(f, ms) { try { const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.connect(g); g.connect(A.destination); g.gain.setValueAtTime(0.18, A.currentTime); g.gain.exponentialRampToValueAtTime(0.001, A.currentTime + ms / 1000); o.start(); o.stop(A.currentTime + ms / 1000); } catch (e) { } try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } },
     start() { const S = this.st; if (S.done) { this.pick(this.p); this.start(); return; } S.run = true; this.beep(880, 120); let last = Date.now(); this.t = setInterval(() => { const n = Date.now(); if (n - last < 1000) return; last += 1000; this.tick(); }, 100); this.draw(); },
     stop() { clearInterval(this.t); this.t = null; if (this.st) this.st.run = false; },
@@ -6430,6 +6440,21 @@ const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down'
       S.i++; if (S.i >= P.ph.length) { S.i = 0; S.round++; }
       if (S.round > P.r) { this.stop(); S.done = true; S.left = 0; this.beep(988, 400); setTimeout(() => this.beep(1318, 500), 450); this.draw(); return; }
       S.left = P.ph[S.i][1]; this.beep(S.i === 0 ? 880 : 520, 250); this.draw();
+    },
+    // 記到個案：今天已有就診紀錄就把手法加進去，沒有就新增一筆
+    logBox() {
+      if (!['db', 'local'].includes(Cases.mode)) { if (Auth.role() !== 'loading' && Cases.mode !== 'locked') { Cases.init(); setTimeout(() => this.draw(), 1200); } return Cases.mode === 'locked' ? null : h('p', { class: 'small muted' }, '讀取個案中…'); }
+      const L = (Cases.list || []).filter((c) => c.kind === 'case' || !c.kind); if (!L.length) return h('p', { class: 'small muted' }, '建立個案後，做完可以一鍵記到客人的就診紀錄。');
+      const sel = h('select', { class: 'inp', 'aria-label': '記到哪位客人' }, L.map((c) => h('option', { value: c.id, selected: c.id === (this.lastCase || Cases.sel) }, Cases.nm(c))));
+      const go = async () => {
+        const c = L.find((x) => x.id === sel.value); if (!c) return; this.lastCase = c.id; const cc = JSON.parse(JSON.stringify(c)); cc.visits = cc.visits || [];
+        const P = this.p; const note = '計時器・' + TQ[this.id].name.replace(/（[^（）]*）$/, '').replace(/：.*$/, '') + '：' + P.ph.map((x) => x[0].replace(/（.*）/, '') + ' ' + x[1] + ' 秒').join(' → ') + (P.r > 1 ? ' × ' + P.r + ' 回' : '');
+        let v = cc.visits.find((x) => x.d === today()); if (!v) { v = { d: today(), path: '', assess: '', treat: '', prog: '' }; cc.visits.unshift(v); }
+        v.tq = v.tq || []; if (!v.tq.some((x) => x.id === this.id)) v.tq.push({ id: this.id, e: '' }); v.treat = (v.treat ? v.treat + '\n' : '') + note;
+        cc.techs = cc.techs || []; if (!cc.techs.includes(this.id)) cc.techs.push(this.id);
+        if (await Cases.save(cc)) { if (Cases.mode === 'local') Cases.list = store.get(Cases.key(), []); toast('已記到「' + Cases.nm(c) + '」今天的就診紀錄'); this.logged = true; this.draw(); }
+      };
+      return h('div', { class: 'row tmr-log' }, this.logged ? h('span', { class: 'small' }, '✓ 已記錄') : [sel, h('button', { class: 'btn sm', onclick: go }, '記到個案')]);
     },
     draw() {
       const E = this.el; if (!E) return; const S = this.st, P = this.p; clear(E);
@@ -6440,6 +6465,7 @@ const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down'
       E.ap(h('div', { class: 'row tmr-h' }, h('b', null, '⏱ ' + (TQ[this.id] ? TQ[this.id].name.replace(/（[^（）]*）$/, '').slice(0, 14) : '計時器')), h('span', { class: 'sp' }), h('button', { class: 'link', 'aria-label': '關閉計時器', onclick: () => this.close() }, '✕')),
         h('select', { class: 'inp tmr-sel', 'aria-label': '計時方式', onchange: (e) => this.pick(this.order[+e.target.value]) }, this.order.map((p, i) => h('option', { value: i, selected: p.n === P.n }, p.n))),
         h('div', { class: 'tmr-main' }, big, h('div', null, h('div', { class: 'tmr-ph' }, S.done ? '全部完成，重測疼痛與活動度' : cur[0]), h('div', { class: 'small muted' }, '第 ' + Math.min(S.round, P.r) + ' / ' + P.r + ' 回・' + P.ph.map((x) => x[0].replace(/（.*）/, '') + ' ' + x[1] + ' 秒').join(' → ')))),
+        S.done ? this.logBox() : null,
         h('div', { class: 'row tmr-btns' }, S.run ? h('button', { class: 'btn', onclick: () => { this.stop(); this.draw(); } }, '暫停') : h('button', { class: 'btn pri', onclick: () => this.start() }, S.done ? '再一次' : S.round > 1 || S.i > 0 || S.left < P.ph[0][1] ? '繼續' : '開始'), h('button', { class: 'btn', onclick: () => this.pick(this.p) }, '重設')),
         S.run ? null : h('details', { class: 'tmr-cfg' }, h('summary', { class: 'small' }, '自訂秒數與回數'), h('div', { class: 'row', style: { gap: '8px', flexWrap: 'wrap' } }, P.ph.map((x) => num(x[0].replace(/（.*）/, ''), x[1], (v) => (x[1] = v))), num('回數', P.r, (v) => (P.r = Math.min(20, v))))));
     },
