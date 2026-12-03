@@ -941,6 +941,10 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .pm-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .pm-cell { margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 2px; }
 .pm-cell figcaption { text-align: center; padding: 2px 0 4px; }
+.pm-cand { margin-top: 10px; }
+.tf-text { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.cs-pm { grid-template-columns: repeat(2, minmax(0, 220px)); }
+@media print { body.hx-printing .cs-pm { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -4854,8 +4858,9 @@ window.MER_NOTES = {
       const hzOf = (o) => o.hz || (o.head || {}).z || [];
       const scoreH = (px, py) => { const R = []; Object.entries(Z).forEach(([mid, o]) => { let best = 9; hzOf(o).forEach(([zx, zy, rx, ry]) => { (zx < 185 ? [zx, 220 - zx] : [zx]).forEach((cx) => { const d = ((px - cx) / (rx + 5)) ** 2 + ((py - zy) / (ry + 5)) ** 2; if (d < best) best = d; }); }); if (best <= 1.3) R.push([mid, best]); }); return R.sort((a, b) => a[1] - b[1]); };
       const score = (px, py) => { if (HV) return scoreH(px, py); const R = []; Object.entries(Z).forEach(([mid, o]) => { let best = 9; (o.z || []).forEach(([v, dx, y, rx, ry]) => { const zx = X(v, dx), zy = BY(y), ry2 = ry * 0.93; [zx, v === 'f' ? 2 * VX.f - zx : 2 * VX.b - zx].forEach((cx) => { const d = ((px - cx) / (rx + 4)) ** 2 + ((py - zy) / (ry2 + 4)) ** 2; if (d < best) best = d; }); }); if (best <= 1.3) R.push([mid, best]); }); return R.sort((a, b) => a[1] - b[1]); };
-      const hits = {}; st.pts.forEach(([x, y]) => score(x, y).forEach(([m, d]) => { hits[m] = Math.min(hits[m] == null ? 9 : hits[m], d); }));
-      const H = Object.entries(hits).sort((a, b) => a[1] - b[1]);
+      let H; if (HV) { const hits = {}; st.pts.forEach(([x, y]) => score(x, y).forEach(([m, d]) => { hits[m] = Math.min(hits[m] == null ? 9 : hits[m], d); })); H = Object.entries(hits).sort((a, b) => a[1] - b[1]); } else H = tpMatch(st.pts);
+      const TQS = { 頭痛: ['頭痛', '頭頂', '太陽穴', '眼', '額', '枕', '耳', '後腦'], 臉與牙痛: ['牙', '顳顎', '臉', '下頜', '上顎', '喉'], 頸痛: ['頸'], 肩痛: ['肩'], 手肘: ['肘'], 手腕手指: ['腕', '指', '手背', '虎口', '魚際'], 胸與肋: ['胸', '肋'], 上背: ['肩胛'], 下背: ['下背', '腰', '脊椎旁', '薦'], 臀與髖: ['臀', '大轉子', '鼠蹊'], 大腿: ['大腿'], 膝: ['膝'], 小腿: ['小腿'], 腳踝: ['踝'], 腳底與足跟: ['足跟', '腳跟', '足底', '足弓', '蹠骨', '腳趾', '拇趾', '足背'] };
+      const kw = (st.q || '').trim(); const keys = TQS[kw] || (kw ? [kw] : []); const TX = keys.length ? Object.entries(Z).filter(([, o]) => keys.some((k) => (o.t || '').includes(k))).map(([m]) => m) : [];
       const zonesOf = (mid) => HV ? hzOf(Z[mid] || {}).map(([x, y, rx, ry]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" class="tf-zone"/>').join('') : ((Z[mid] || {}).z || []).map(([v, dx, y, rx, ry]) => '<ellipse cx="' + X(v, dx) + '" cy="' + BY(y) + '" rx="' + rx + '" ry="' + (ry * 0.93) + '" class="tf-zone"/>').join('');
       const head = () => '<g class="tf-head"><path d="M92 168 L92 250 L128 250 L128 168 Z"/><ellipse cx="110" cy="110" rx="46" ry="58"/><ellipse cx="62" cy="112" rx="6" ry="12"/><ellipse cx="158" cy="112" rx="6" ry="12"/><path d="M226 168 L230 250 L292 250 L290 180 Z"/><path d="M226 168 Q196 120 214 74 Q240 40 284 50 Q306 60 312 84 L316 98 L326 118 L314 126 L316 140 L312 162 Q300 172 274 170 Q250 176 226 168 Z"/><ellipse cx="250" cy="118" rx="9" ry="15"/></g><ellipse cx="92" cy="104" rx="7" ry="3" class="tf-eye"/><ellipse cx="128" cy="104" rx="7" ry="3" class="tf-eye"/><ellipse cx="300" cy="104" rx="5" ry="3" class="tf-eye"/>';
       const svg = '<svg viewBox="0 0 370 266" class="tf-svg" role="img" aria-label="點選疼痛位置的人形圖">' + (HV ? head() : body(VX.f) + body(VX.b)) + (H[0] ? zonesOf(H[0][0]) : '') + st.pts.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="5" class="tf-pt"/>').join('') + '<text x="110" y="262" class="tf-lab">' + (HV ? '正面' : '前面') + '</text><text x="260" y="262" class="tf-lab">' + (HV ? '右側面' : '後面') + '</text></svg>';
@@ -4863,6 +4868,8 @@ window.MER_NOTES = {
       sv.addEventListener('click', (e) => { const r = sv.getBoundingClientRect(); const x = (e.clientX - r.left) * 370 / r.width, y = (e.clientY - r.top) * 266 / r.height; if (y > 252) return; st.pts.push([+x.toFixed(1), +y.toFixed(1)]); if (st.pts.length > 4) st.pts.shift(); this.renderDetail(); });
       D.ap(h('div', { class: 'eyebrow' }, '轉移痛反查'), h('h2', null, '客人說痛在哪裡？'),
         h('div', { class: 'chips', style: { margin: '6px 0' } }, [['body', '全身'], ['head', '頭頸放大']].map(([k, n]) => h('button', { class: 'chip sm' + (st.view === k ? ' on' : ''), 'aria-pressed': st.view === k ? 'true' : 'false', onclick: () => { st.view = k; st.pts = []; this.renderDetail(); } }, n))),
+        h('div', { class: 'row', style: { gap: '8px', margin: '4px 0 8px', flexWrap: 'wrap' } }, (() => { const inp = h('input', { class: 'inp', type: 'search', value: st.q || '', placeholder: '或輸入症狀，例如：頭痛、手麻、足跟痛', 'aria-label': '用症狀文字找肌肉', style: { flex: '1 1 240px' } }); inp.addEventListener('change', () => { st.q = inp.value; this.renderDetail(); }); return inp; })(), h('select', { class: 'inp', 'aria-label': '常見部位', onchange: (e) => { st.q = e.target.value; this.renderDetail(); } }, [h('option', { value: '' }, '常見部位…')].concat(Object.keys(TQS).map((k) => h('option', { value: k, selected: st.q === k }, k))))),
+        TX.length || kw ? h('div', { class: 'tf-text' }, h('b', { class: 'small' }, '轉移痛描述含「' + kw + '」的肌肉（' + TX.length + '）'), TX.length ? h('div', { class: 'chips', style: { marginTop: '6px' } }, TX.map((m) => h('button', { class: 'chip sm', title: (Z[m] || {}).t, onclick: () => this.open(tpTarget(m)) }, tpName(m)))) : h('p', { class: 'small muted' }, '找不到，換個說法試試（例如「腳跟」改「足跟」）。')) : null,
         h('p', { class: 'small muted' }, '在人形圖上點痛的位置（最多 4 點，左右側都算），下面會列出轉移痛範圍涵蓋這些位置的肌肉，越前面越吻合。圖上紅色是第一名肌肉的轉移痛範圍。'),
         h('div', { class: 'tf-grid' }, wrap, h('div', { class: 'tf-res' },
           h('div', { class: 'row', style: { gap: '8px' } }, h('b', null, st.pts.length ? '可能的肌肉（' + H.length + '）' : '先在左邊點一下'), h('span', { class: 'sp' }), st.pts.length ? h('button', { class: 'btn sm', onclick: () => { st.pts = []; this.renderDetail(); } }, '清除') : null),
@@ -5671,7 +5678,8 @@ window.MER_NOTES = {
       const lab = (k, v) => (FIND[k] ? FIND[k].label + (FIND[k].side && v && v !== 'B' ? '（' + sideTxt(v) + '）' : '') : null);
       const box = h('div', { class: 'card pad trend' }, h('div', { class: 'res-h' }, h('h3', null, '進展'), h('span', { class: 'sp' }), h('span', { class: 'small muted' }, (PV.length ? PV.length + ' 次有疼痛分數' : '') + (PV.length && S.length ? '・' : '') + (S.length ? S.length + ' 次有評估紀錄' : ''))));
       if (PV.length) box.ap(this.painChart(PV));
-      { const PM = vs.filter((v) => v.pain && v.pain.length).slice(0, 4).reverse(); if (PM.length) box.ap(h('div', { class: 'pm-row-h small' }, h('b', null, '疼痛位置的變化'), h('span', { class: 'muted' }, '（最近 ' + PM.length + ' 次，由舊到新）')), h('div', { class: 'pm-row' }, PM.map((v) => { const d = h('figure', { class: 'pm-cell' }); d.innerHTML = painSvg(v.pain, 'pm-mini-svg'); d.ap(h('figcaption', { class: 'small muted' }, v.d + '・' + v.pain.length + ' 處')); return d; }))); }
+      { const PM = vs.filter((v) => v.pain && v.pain.length).slice(0, 4).reverse(); if (PM.length) box.ap(h('div', { class: 'pm-row-h small' }, h('b', null, '疼痛位置的變化'), h('span', { class: 'muted' }, '（最近 ' + PM.length + ' 次，由舊到新）')), h('div', { class: 'pm-row' }, PM.map((v) => { const d = h('figure', { class: 'pm-cell' }); d.innerHTML = painSvg(v.pain, 'pm-mini-svg'); d.ap(h('figcaption', { class: 'small muted' }, v.d + '・' + v.pain.length + ' 處')); return d; })));
+        const lastP = PM[PM.length - 1]; const M3 = tpMatch(lastP.pain).slice(0, 8); if (M3.length) box.ap(h('div', { class: 'pm-cand' }, h('div', { class: 'small' }, h('b', null, '依最近一次（' + lastP.d + '）的疼痛位置，可能的激痛點肌肉'), h('span', { class: 'muted' }, '　越前面越吻合，要觸診確認')), h('div', { class: 'chips', style: { marginTop: '6px' } }, M3.map(([m]) => h('button', { class: 'chip sm', title: '轉移痛：' + (((window.TP_ZONES || {})[m] || {}).t || ''), onclick: () => KB.open(tpTarget(m)) }, tpName(m)))))); }
       if (S.length > 1) {
         const a = S[S.length - 2].snap, b = S[S.length - 1].snap; const gone = [], same = [], added = [];
         Object.keys(a.sel || {}).forEach((k) => { if (/^(c_|r_)/.test(k)) return; const t = lab(k, a.sel[k]); if (t) (b.sel && b.sel[k] ? same : gone).push(t); });
@@ -5723,6 +5731,7 @@ window.MER_NOTES = {
         return [h('h2', null, '個案摘要：' + nm), h('p', { class: 'small muted' }, '列印日期 ' + today() + '・就診 ' + all.length + ' 次' + (all.length ? '（' + all[all.length - 1].d + ' – ' + all[0].d + '）' : '')),
           h('dl', { class: 'kv' }, st.mask ? null : h('dt', null, '手機'), st.mask ? null : h('dd', null, c.phone || '—'), h('dt', null, '上次病理'), h('dd', { class: 'pre' }, c.lastPath || '—'), h('dt', null, '處理進度'), h('dd', { class: 'pre' }, c.progress || '—'), c.note ? h('dt', null, '備註') : null, c.note ? h('dd', { class: 'pre' }, c.note) : null),
           PV.length ? h('section', { class: 'cs-sec' }, h('h3', null, '疼痛變化'), this.painChart(PV)) : null,
+          (() => { const PM = all.filter((v) => v.pain && v.pain.length); if (!PM.length) return null; const pick = PM.length > 1 ? [PM[PM.length - 1], PM[0]] : [PM[0]]; return h('section', { class: 'cs-sec' }, h('h3', null, '疼痛位置' + (pick.length > 1 ? '：第一次與最近一次' : '')), h('div', { class: 'pm-row cs-pm' }, pick.map((v) => { const d = h('figure', { class: 'pm-cell' }); d.innerHTML = painSvg(v.pain, 'pm-mini-svg'); d.ap(h('figcaption', { class: 'small muted' }, v.d + '・' + v.pain.length + ' 處')); return d; }))); })(),
           (c.techs || []).length ? h('section', { class: 'cs-sec' }, h('h3', null, '常用手法'), h('p', { class: 'small' }, (c.techs || []).filter((id) => TQ[id]).map((id) => tn(id) + (TQ[id].risk === '高' ? '（高風險・轉介）' : '')).join('、'))) : null,
           h('section', { class: 'cs-sec' }, h('h3', null, '就診紀錄' + (all.length > vs.length ? '（最近 ' + vs.length + ' 次）' : '')),
             vs.length ? h('table', { class: 'cmp-tbl cs-tbl' }, h('tr', null, ['日期', '主訴／病理', '處理與手法', '疼痛', '進度'].map((x) => h('th', null, x))),
@@ -6575,6 +6584,12 @@ const TQ_EFF = [['', '未評'], ['up', '改善'], ['same', '差不多'], ['down'
   const TF_BODY = (() => { const BY = (y) => 16 + (y - 20) * 0.93; const L = [[-7, 50], [-36, 64], [-44, 100], [-48, 140], [-50, 172], [-41, 174], [-38, 140], [-33, 102], [-29, 140], [-32, 175], [-28, 220], [-24, 258], [-22, 270], [-6, 270], [-8, 220], [-3, 186]];
     const one = (cx) => { const P = L.concat(L.slice().reverse().map(([x, y]) => [-x, y])); return '<path d="M' + P.map(([x, y]) => (cx + x).toFixed(1) + ' ' + BY(y).toFixed(1)).join(' L') + ' Z" class="tf-body"/><circle cx="' + cx + '" cy="' + BY(36) + '" r="13" class="tf-body"/>'; };
     return one(110) + one(260); })();
+  // 全身人形圖上的疼痛位置 → 轉移痛範圍涵蓋這些位置的肌肉（左右側都算），回傳 [[肌肉 id, 吻合度]]，越小越吻合
+  const tpMatch = (pts) => { const Z = window.TP_ZONES || {}; const BY = (y) => 16 + (y - 20) * 0.93; const X = (v, dx) => (v === 'f' ? 110 - dx : 260 + dx); const hits = {};
+    (pts || []).forEach(([px, py]) => Object.entries(Z).forEach(([mid, o]) => { let best = 9; (o.z || []).forEach(([v, dx, y, rx, ry]) => { const zx = X(v, dx), zy = BY(y), ry2 = ry * 0.93; [zx, v === 'f' ? 220 - zx : 520 - zx].forEach((cx) => { const d = ((px - cx) / (rx + 4)) ** 2 + ((py - zy) / (ry2 + 4)) ** 2; if (d < best) best = d; }); }); if (best <= 1.3) hits[mid] = Math.min(hits[mid] == null ? 9 : hits[mid], best); }));
+    return Object.entries(hits).sort((a, b) => a[1] - b[1]); };
+  const tpName = (mid) => (MU[mid] ? MU[mid].name : ((window.TP_ZONES || {})[mid] || {}).n || mid);
+  const tpTarget = (mid) => (MU[mid] ? 'mu:' + mid : KB.has('mx-' + mid) ? 'mx-' + mid : 'tp-' + mid);
   const painSvg = (pts, cls, lab) => '<svg viewBox="0 0 370 266" class="' + (cls || 'tf-svg') + '" role="img" aria-label="' + (lab || '疼痛位置圖') + '">' + TF_BODY + (pts || []).map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="7" class="pm-pt"/>').join('') + '<text x="110" y="262" class="tf-lab">前面</text><text x="260" y="262" class="tf-lab">後面</text></svg>';
   // 手法計時器：一組「階段（名稱、秒數）」重複幾回；開著也能繼續捲動看手法頁
   const TIMER_PRESETS = [
