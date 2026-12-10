@@ -3219,6 +3219,9 @@ window.MER_NOTES = {
     return g;
   }
 
+  // 急性腰痛自我運動（評估的居家運動單與個案就診紀錄共用；依 ax-jz-acute-ex）
+  const LBP_EX = { flex: { t: '彎腰比較痛', L: ['仰臥屈膝，收縮腹部與臀部、腰貼床，撐 8 秒，4–10 次', '仰臥收縮腹部與臀部，一腳伸直慢慢抬高再放下，兩腳交替各 4 次（腳若麻痛就停）', '趴著用前臂撐起上半身，撐幾秒再放下，4–6 次', '側躺，上面的腿伸直、腳尖往內轉後往上抬，每側 6 次'], n: '先不要做抱膝貼胸、捲腹，起床後一小時內避免彎腰；上面伸展裡若有抱膝或貓背拱起，也先不做' },
+        ext: { t: '後仰比較痛', L: ['仰臥屈膝，收縮腹部與臀部撐 8 秒，4–10 次', '仰臥單膝抱向胸前（頭不用抬起來），默數 8 再放，兩側各 4 次', '跪姿一腳往側面滑出、伸展大腿內側，撐 5 下，3 次', '側躺，上面的腿往上抬，每側 6 次', '仰臥雙膝併攏，一起慢慢倒向左右，各 4 次，以不痛為限'], n: '先不要做趴著撐起、往後仰的動作' } };
   const Assess = {
     sel: (function (s) { if (window.migrateFindings) return window.migrateFindings(s || {}); const A = window.FINDING_ALIASES || {}; const o = {}; Object.entries(s || {}).forEach(([k, v]) => { o[A[k] || k] = v; }); return o; })(store.get('assess', null) || Object.assign({}, EXAMPLE_ASSESS)), example: !store.get('assess', null), q: '', st: store.get('assess_st', 'cc'), vas: store.get('assess_vas', null), neg: store.get('assess_neg', {}) || {}, before: store.get('assess_before', null), mview: 'chk', showHow: store.get('assess_how', false), recTab: 'mu', hover: null, quick: store.get('assess_quick', false), quickN: 6,
     build(root) {
@@ -3637,8 +3640,7 @@ window.MER_NOTES = {
       if (!st.length && !wk.length && !isL) { toast('先記錄檢查結果，判讀出偏緊或被拉長的肌肉後才能產生運動單'); return; }
       const nm = (o) => MU[o.id].name.replace(/（.*?）/g, '') + (o.side && o.side !== 'B' ? '（' + sideTxt(o.side) + '側）' : '');
       const name = h('input', { class: 'inp', placeholder: '客人稱呼（可留空）', 'aria-label': '客人稱呼' });
-      const LBP = { flex: { t: '彎腰比較痛', L: ['仰臥屈膝，收縮腹部與臀部、腰貼床，撐 8 秒，4–10 次', '仰臥收縮腹部與臀部，一腳伸直慢慢抬高再放下，兩腳交替各 4 次（腳若麻痛就停）', '趴著用前臂撐起上半身，撐幾秒再放下，4–6 次', '側躺，上面的腿伸直、腳尖往內轉後往上抬，每側 6 次'], n: '先不要做抱膝貼胸、捲腹，起床後一小時內避免彎腰；上面伸展裡若有抱膝或貓背拱起，也先不做' },
-        ext: { t: '後仰比較痛', L: ['仰臥屈膝，收縮腹部與臀部撐 8 秒，4–10 次', '仰臥單膝抱向胸前（頭不用抬起來），默數 8 再放，兩側各 4 次', '跪姿一腳往側面滑出、伸展大腿內側，撐 5 下，3 次', '側躺，上面的腿往上抬，每側 6 次', '仰臥雙膝併攏，一起慢慢倒向左右，各 4 次，以不痛為限'], n: '先不要做趴著撐起、往後仰的動作' } };
+      const LBP = LBP_EX;
       const lbpSel = h('select', { class: 'inp', 'aria-label': '腰痛型態' }, h('option', { value: '' }, '腰痛自我運動：不加'), h('option', { value: 'flex' }, '彎腰比較痛'), h('option', { value: 'ext' }, '後仰比較痛'));
       const lbpBox = h('div'); const lbpRender = () => { lbpBox.innerHTML = ''; const x = LBP[lbpSel.value]; if (!x) return; lbpBox.ap(h('section', null, h('h4', { class: 'ph' }, '急性腰痛的自我運動（' + x.t + '）'), h('p', { class: 'small' }, '先熱敷 10 分鐘、冰敷 5 分鐘交替（熱 4 次、冷 3 次，頭尾都是熱）；明顯紅腫發熱時先不要熱敷。'), h('ol', { class: 'hx-list' }, x.L.map((t) => h('li', { class: 'hx-w' }, t))), h('p', { class: 'small muted' }, '注意：' + x.n + '。運動中疼痛明顯加劇就停。'))); };
       lbpSel.onchange = lbpRender; if (isL) lbpSel.classList.add('hx-hint');
@@ -3660,7 +3662,7 @@ window.MER_NOTES = {
     // 依判讀到的部位，帶出症狀導覽、各家比較與關節力學條目
     reading(res) {
       const M = { lspine: [['sx-lowback', '症狀'], ['ax-compare-lowback', '比較'], ['ax-compare-core', '比較'], ['ax-compare-disc', '比較'], ['jt-lspine', '關節']], sacrum: [['ax-compare-pelvis', '比較'], ['jt-si', '關節']], pelvis: [['ax-compare-pelvis', '比較'], ['ax-compare-lowback', '比較']], pubis: [['jt-pubic', '關節']],
-        hip: [['sx-hip', '症狀'], ['ax-compare-hip-groin', '比較'], ['ax-compare-sciatica', '比較'], ['jt-hip', '關節']], knee: [['sx-knee', '症狀'], ['ax-compare-knee', '比較'], ['jt-knee', '關節']], ankle: [['sx-ankle', '症狀'], ['ax-compare-ankle-sprain', '比較'], ['ax-compare-heel-foot', '比較']], foot: [['sx-heel', '症狀'], ['ax-compare-heel-foot', '比較']],
+        hip: [['sx-hip', '症狀'], ['ax-compare-hip-groin', '比較'], ['ax-compare-sciatica', '比較'], ['jt-hip', '關節']], knee: [['sx-knee', '症狀'], ['ax-compare-knee', '比較'], ['jt-knee', '關節'], ['sx-runner', '跑者']], ankle: [['sx-ankle', '症狀'], ['sx-runner', '跑者'], ['ax-compare-ankle-sprain', '比較'], ['ax-compare-heel-foot', '比較']], foot: [['sx-heel', '症狀'], ['ax-compare-heel-foot', '比較']],
         cspine: [['sx-neck', '症狀'], ['ax-compare-neck', '比較'], ['ax-compare-armnumb', '比較']], occ: [['sx-headache', '症狀'], ['ax-compare-headache', '比較'], ['jt-occ', '關節']], head: [['sx-headache', '症狀'], ['ax-compare-headache', '比較']],
         shoulder: [['sx-shoulder', '症狀'], ['ax-compare-shoulder', '比較'], ['jt-gh', '關節']], scap: [['ax-compare-shoulder', '比較']], elbow: [['sx-elbow', '症狀'], ['ax-compare-elbow-wrist', '比較']], wrist: [['sx-wrist', '症狀'], ['ax-compare-elbow-wrist', '比較']],
         tspine: [['ax-compare-scoliosis', '比較'], ['jt-tspine', '關節']], diaphragm: [['tp-diaphragm', '肌肉']] };
@@ -5801,6 +5803,14 @@ window.MER_NOTES = {
       this.visitEdit = v ? JSON.parse(JSON.stringify(v)) : { d: today(), path: this.pending ? this.pending.path : '', assess: this.pending ? this.pending.assess : '', snap: this.pending ? this.pending.snap : null, vas0: this.pending && this.pending.snap && this.pending.snap.vas != null ? this.pending.snap.vas : '', vas1: '', treat: '', prog: '', next: c.appt || '', sync: true };
       this.render();
     },
+    // 就診紀錄：把急性腰痛自我運動寫進「進度／下次重點」（內容與評估的居家運動單相同）
+    homePick(v, progTa) {
+      const sel = h('select', { class: 'inp', 'aria-label': '帶入腰痛自我運動' }, h('option', { value: '' }, '帶入居家：急性腰痛自我運動…'), h('option', { value: 'flex' }, '彎腰比較痛型'), h('option', { value: 'ext' }, '後仰比較痛型'));
+      const add = () => { const x = LBP_EX[sel.value]; if (!x) { toast('先選彎腰或後仰比較痛'); return; }
+        const line = '居家：急性腰痛自我運動（' + x.t + '）' + x.L.length + ' 個動作，先冷熱交替（熱 10 分、冷 5 分，熱 4 冷 3，頭尾是熱）；' + x.n + '；痛加劇就停';
+        const base = String(v.prog || '').replace(/\n?居家：急性腰痛自我運動（[^\n]*/g, '').trim(); v.prog = base ? base + '\n' + line : line; const t = progTa.querySelector('textarea'); if (t) t.value = v.prog; toast('已寫進「進度／下次重點」'); };
+      return h('div', { class: 'row small', style: { gap: '6px', alignItems: 'center' } }, sel, h('button', { class: 'btn sm', type: 'button', onclick: add }, '寫入'), KB.has('ax-jz-acute-ex') ? h('button', { class: 'link small', type: 'button', onclick: () => KB.open('ax-jz-acute-ex') }, '動作說明') : null);
+    },
     render() {
       const root = $('#p-cases'); if (!root) return;
       if (!this.built) {
@@ -6053,6 +6063,7 @@ window.MER_NOTES = {
         if (v.next !== undefined) cc.appt = v.next || '';
         if (await this.save(cc)) { toast('已儲存就診紀錄'); this.visitEdit = null; this.pending = null; this.render(); }
       } });
+      const progTa = ta('prog', '進度／下次重點', '例如：疼痛 7→3；下次檢查長短腳');
       f.ap(h('div', { class: 'eyebrow' }, v.i != null ? '修改就診紀錄' : '新增就診紀錄'),
         h('div', { class: 'row' }, h('label', { style: { flex: '1 1 140px' } }, '日期', h('input', { type: 'date', value: v.d, oninput: (e) => (v.d = e.target.value) })),
           h('label', { style: { flex: '1 1 200px' } }, '下次約診', h('input', { type: 'datetime-local', value: v.next || '', oninput: (e) => (v.next = e.target.value) }))),
@@ -6063,7 +6074,8 @@ window.MER_NOTES = {
         this.painPick(v),
         this.xuanPick(v, (c.visits || []).filter((x, j) => j !== v.i && x.xp && Object.keys(x.xp).length && (!v.d || !x.d || x.d <= v.d))[0]),
         this.visitTq(v, c),
-        ta('prog', '進度／下次重點', '例如：疼痛 7→3；下次檢查長短腳'),
+        progTa,
+        this.homePick(v, progTa),
         h('label', { class: 'small row', style: { gap: '6px' } }, h('input', { type: 'checkbox', checked: !!v.sync, onchange: (e) => (v.sync = e.target.checked) }), '同時更新「上次病理」與「處理進度」'),
         h('div', { class: 'row' }, h('button', { class: 'btn pri', type: 'submit' }, '儲存'), h('button', { class: 'btn', type: 'button', onclick: () => { this.visitEdit = null; this.render(); } }, '取消'),
           h('span', { class: 'sp' }), v.i != null ? h('button', { class: 'btn sm', type: 'button', onclick: async () => { const cc = JSON.parse(JSON.stringify(c)); cc.visits.splice(v.i, 1); if (await this.save(cc)) { this.visitEdit = null; toast('已刪除這筆紀錄'); this.render(); } } }, '刪除這筆') : null));
@@ -6811,6 +6823,25 @@ window.MER_NOTES = {
   ];
   PQ['home-lbp'] = { topic: '居家運動', name: '急性腰痛自我運動', pool: () => HOME_LBP.map((x, i) => String(i)),
     make(id) { const [stem, ans, opts, explain] = HOME_LBP[+id]; return { stem, ans, opts: opts.slice(), explain, go: ['kb', 'ax-jz-acute-ex'] }; } };
+  // 跑者：依 ax-neu-running（Neumann 第 15、16 章）與跑者症狀導覽
+  const RUNQ = [
+    ['跑步和走路最根本的差別是什麼？', '跑步有騰空期，沒有雙腳同時著地的時候', ['跑步一定是腳跟先著地', '跑步每隻腳著地的時間比走路長', '跑步時小腿幾乎不用出力'], '有騰空期才算跑步；跑得越快騰空越長、著地時間越短，同樣的衝擊要在更短時間內吸收。'],
+    ['跑步時垂直方向的地面反作用力，高峰大約是體重的幾倍？', '約 2–3 倍', ['約 0.5 倍', '約 1 倍，和走路差不多', '約 8–10 倍'], 'Neumann 第 16 章：跑步時垂直地面反作用力高峰約為體重的 2–3 倍，比走路大得多。'],
+    ['跑步時，哪一個動作占的出力比例最高？', '踝蹠屈（小腿三頭肌），約占一半', ['屈髖（髂腰肌）', '髖外展（臀中肌）', '屈膝（膕繩肌）'], '走路與跑步的比較：踝蹠屈約 53%、伸膝約 22%、屈髖約 20%，所以跑者最常累積的是小腿三頭肌與跟腱、股四頭肌與髕腱。'],
+    ['下面哪一種情況會讓跑步的著地衝擊變大？', '下坡、步頻慢步子跨大、明顯腳跟先著地', ['上坡跑', '加快步頻、縮小步伐', '在平地放慢速度'], '書中：下坡 6° 衝擊峰約增加 32%、上坡約減少 22%；步頻慢、跨大步、腳跟先著地也會加大衝擊。'],
+    ['跑者小腿某一點骨頭壓痛，越跑越痛、休息也會痛，最適合的處理是？', '先懷疑疲勞性骨折，轉介就醫', ['在骨頭痛點加強深壓', '照常跑，痛會慢慢適應', '換一雙足弓支撐更高的鞋就好'], '單點骨頭壓痛、越跑越痛、休息痛是疲勞性骨折的警訊，先就醫排除。'],
+    ['書中認為跑步傷害最主要的原因是？', '訓練錯誤：短時間增加距離、速度、下坡或換鞋', ['足弓太高', '跑步時身體不夠前傾', '暖身做太久'], '先問最近訓練有沒有改變；這是跑者症狀導覽的第一步。'],
+    ['依足弓高低替跑者選鞋，書中的看法是？', '傳統建議缺乏證據，有隨機試驗不支持，不要只憑足弓選鞋', ['扁平足一定要穿控制型跑鞋', '高足弓的人不適合跑步', '足弓決定一切，其他因素不用看'], 'Neumann 第 16 章提到依足弓選鞋的傳統建議缺乏證據。'],
+    ['跑者說跟腱突然像被踢了一下，之後踮不起腳，應該？', '懷疑跟腱斷裂，立即就醫', ['深壓小腿三頭肌放鬆', '冰敷後繼續跑完', '做跟腱伸展拉開'], '突然「被踢一下」的感覺加上踮腳無力是跟腱斷裂的典型描述，不推拿、立即就醫。'],
+  ];
+  PQ['runner'] = { topic: '評估判讀', name: '跑者常見問題', pool: () => RUNQ.map((x, i) => String(i)),
+    make(id) { const [stem, ans, opts, explain] = RUNQ[+id]; return { stem, ans, opts: opts.slice(), explain, go: ['kb', +id < 4 ? 'ax-neu-running' : 'sx-runner'] }; } };
+  // 症狀導覽：客人主訴 → 導覽列出的肌肉來源（每張導覽卡一題、每次隨機挑一條；干擾選項取自其他部位）
+  const SXQ = () => { try { return KB.all().filter((it) => it.src === '症狀導覽' && it.id !== 'sx-index' && (it.muscles || []).filter((m) => MUQ(m)).length >= 2); } catch (e) { return []; } };
+  PQ['sx-mu'] = { topic: '評估判讀', name: '症狀找肌肉來源', pool: () => SXQ().map((it) => it.id),
+    make(sid) { const it = SXQ().find((x) => x.id === sid); const mid = shuffle(it.muscles.filter((m) => MUQ(m)))[0]; const mine = new Set(it.muscles); const regs = new Set(it.muscles.map((m) => (MUQ(m) || {}).region));
+      const oth = ALLMU().filter((x) => MU[x.id] && !mine.has(x.id) && !regs.has(x.region)).map((x) => muName(x.id)); const ans = muName(mid);
+      return { stem: '客人說「' + it.title.replace(/^症狀導覽：/, '') + '」，下面哪一條肌肉是症狀導覽列出的可能來源？', ans, opts: [...new Set(shuffle(oth))].filter((x) => x !== ans).slice(0, 3), explain: '這張導覽列出的肌肉：' + it.muscles.filter((m) => MUQ(m)).map(muName).join('、') + '。', go: ['kb', sid] }; } };
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
   const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀', '居家運動'];
