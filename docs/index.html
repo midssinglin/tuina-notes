@@ -3634,12 +3634,14 @@ window.MER_NOTES = {
       if (wk.length < 2) res.tight.forEach((o) => { const x = HX[o.id]; if (x && x.w && !seen.has('w' + o.id) && wk.length < 3 && /glute|trap_l|serratus|multifidus|subocc|vastus_med|rectus_abd|erector/.test(o.id)) { seen.add('w' + o.id); wk.push({ id: o.id, side: o.side, t: x.w, n: x.n }); } });
       return { st, wk };
     },
-    homeSheet() {
-      const res = this.last || this.compute(); const { st, wk } = this.homeItems(res);
+    // 用個案某次就診存下的評估快照（snap.sel／snap.neg）重算判讀，不動目前評估頁的勾選
+    fromSnap(snap) { const s0 = this.sel, n0 = this.neg; try { this.sel = Object.assign({}, snap.sel || {}); this.neg = {}; (snap.neg || []).forEach((k) => { this.neg[k] = 1; }); return this.compute(); } finally { this.sel = s0; this.neg = n0; } },
+    homeSheet(opt) {
+      opt = opt || {}; const res = opt.res || this.last || this.compute(); const { st, wk } = this.homeItems(res);
       const isL = (res.regions || []).some((r) => r === 'lspine' || (r && r.region === 'lspine'));
       if (!st.length && !wk.length && !isL) { toast('先記錄檢查結果，判讀出偏緊或被拉長的肌肉後才能產生運動單'); return; }
       const nm = (o) => MU[o.id].name.replace(/（.*?）/g, '') + (o.side && o.side !== 'B' ? '（' + sideTxt(o.side) + '側）' : '');
-      const name = h('input', { class: 'inp', placeholder: '客人稱呼（可留空）', 'aria-label': '客人稱呼' });
+      const name = h('input', { class: 'inp', placeholder: '客人稱呼（可留空）', 'aria-label': '客人稱呼', value: opt.name || '' });
       const LBP = LBP_EX;
       const lbpSel = h('select', { class: 'inp', 'aria-label': '腰痛型態' }, h('option', { value: '' }, '腰痛自我運動：不加'), h('option', { value: 'flex' }, '彎腰比較痛'), h('option', { value: 'ext' }, '後仰比較痛'));
       const lbpBox = h('div'); const lbpRender = () => { lbpBox.innerHTML = ''; const x = LBP[lbpSel.value]; if (!x) return; lbpBox.ap(h('section', null, h('h4', { class: 'ph' }, '急性腰痛的自我運動（' + x.t + '）'), h('p', { class: 'small' }, '先熱敷 10 分鐘、冰敷 5 分鐘交替（熱 4 次、冷 3 次，頭尾都是熱）；明顯紅腫發熱時先不要熱敷。'), h('ol', { class: 'hx-list' }, x.L.map((t) => h('li', { class: 'hx-w' }, t))), h('p', { class: 'small muted' }, '注意：' + x.n + '。運動中疼痛明顯加劇就停。'))); };
@@ -5905,6 +5907,7 @@ window.MER_NOTES = {
       if (!vs.length) M.ap(h('p', { class: 'small muted' }, '還沒有就診紀錄。'));
       vs.forEach((v, i) => M.ap(h('div', { class: 'visit' },
         h('div', { class: 'row' }, h('b', { class: 'mono' }, v.d), h('span', { class: 'small muted' }, '（' + WD[(parseLocal(v.d) || new Date()).getDay()] + '）'), h('span', { class: 'sp' }),
+          v.snap && v.snap.sel ? h('button', { class: 'link small', title: '用這次就診存下的評估結果產生居家運動單', onclick: () => Assess.homeSheet({ res: Assess.fromSnap(v.snap), name: c.name || '' }) }, '居家運動單') : null,
           ro ? null : h('button', { class: 'link small', onclick: () => { this.visitEdit = Object.assign({ i, sync: false }, JSON.parse(JSON.stringify(v))); this.render(); } }, '修改')),
         v.snap && v.snap.top && v.snap.top.length ? h('div', { class: 'chips', style: { margin: '4px 0' } }, v.snap.vas != null ? h('span', { class: 'badge t' }, '疼痛 ' + v.snap.vas) : null, v.snap.top.map((t) => h('span', { class: 'badge' }, t.n.replace(/（.*?）/g, '')))) : null,
         v.path ? h('p', { class: 'small pre' }, h('b', null, '主訴／病理：'), v.path) : null,
@@ -6842,6 +6845,13 @@ window.MER_NOTES = {
     make(sid) { const it = SXQ().find((x) => x.id === sid); const mid = shuffle(it.muscles.filter((m) => MUQ(m)))[0]; const mine = new Set(it.muscles); const regs = new Set(it.muscles.map((m) => (MUQ(m) || {}).region));
       const oth = ALLMU().filter((x) => MU[x.id] && !mine.has(x.id) && !regs.has(x.region)).map((x) => muName(x.id)); const ans = muName(mid);
       return { stem: '客人說「' + it.title.replace(/^症狀導覽：/, '') + '」，下面哪一條肌肉是症狀導覽列出的可能來源？', ans, opts: [...new Set(shuffle(oth))].filter((x) => x !== ans).slice(0, 3), explain: '這張導覽列出的肌肉：' + it.muscles.filter((m) => MUQ(m)).map(muName).join('、') + '。', go: ['kb', sid] }; } };
+  // 症狀導覽：客人的原話 → 該開哪一張導覽卡（只用只屬於一張卡的說法；干擾卡與答案卡的肌肉來源不重疊）
+  const SXSAY = () => { const L = SXQ(); const cnt = {}; L.forEach((it) => new Set(it.tags.concat(it.title)).forEach((t) => { cnt[t] = (cnt[t] || 0) + 1; }));
+    return L.map((it) => ({ it, say: it.tags.filter((t) => t !== '症狀導覽' && cnt[t] === 1 && !L.some((o) => o !== it && o.title.includes(t))) })).filter((x) => x.say.length); };
+  PQ['sx-say'] = { topic: '評估判讀', name: '客人的話找導覽卡', pool: () => SXSAY().map((x) => x.it.id),
+    make(sid) { const L = SXSAY(); const me = L.find((x) => x.it.id === sid); const say = shuffle(me.say)[0]; const mine = new Set(me.it.muscles); const nm = (it) => it.title.replace(/^症狀導覽：/, '');
+      const oth = shuffle(SXQ().filter((o) => o.id !== sid && !o.muscles.some((m) => mine.has(m)))).map(nm);
+      return { stem: '客人說：「' + say + '」——先開哪一張症狀導覽？', ans: nm(me.it), opts: oth.slice(0, 3), explain: '這張導覽卡收錄的說法：' + me.say.join('、') + '。打開後先看紅旗，再照建議順序檢查。', go: ['kb', sid] }; } };
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
   const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀', '居家運動'];
