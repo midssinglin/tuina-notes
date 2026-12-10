@@ -958,6 +958,9 @@ details.pat:not([open]) { background: color-mix(in srgb, var(--surface2) 35%, va
 .xp-up { color: var(--tight); font-weight: 600; }
 .xp-tbl tr.xp-prev td:first-child { font-weight: 600; }
 .xp-was { display: block; font-size: 11px; color: var(--muted, #777); font-weight: 400; }
+select.inp.hx-hint { border-color: var(--weak, #2f6db3); box-shadow: 0 0 0 2px rgba(47,109,179,.15); }
+@media print { .hx-sheet select.inp { display: none; } }
+/* 居家運動單：腰痛自我運動選單的提示外框（判讀到腰椎時） */
 </style>
 </head>
 <body>
@@ -3630,21 +3633,28 @@ window.MER_NOTES = {
     },
     homeSheet() {
       const res = this.last || this.compute(); const { st, wk } = this.homeItems(res);
-      if (!st.length && !wk.length) { toast('先記錄檢查結果，判讀出偏緊或被拉長的肌肉後才能產生運動單'); return; }
+      const isL = (res.regions || []).some((r) => r === 'lspine' || (r && r.region === 'lspine'));
+      if (!st.length && !wk.length && !isL) { toast('先記錄檢查結果，判讀出偏緊或被拉長的肌肉後才能產生運動單'); return; }
       const nm = (o) => MU[o.id].name.replace(/（.*?）/g, '') + (o.side && o.side !== 'B' ? '（' + sideTxt(o.side) + '側）' : '');
       const name = h('input', { class: 'inp', placeholder: '客人稱呼（可留空）', 'aria-label': '客人稱呼' });
-      const txt = () => ['居家運動單　' + today() + (name.value ? '　' + name.value : ''), '', '【伸展】每個動作 2–3 次，早晚各一輪；有拉到、不痛', ...st.map((x, i) => (i + 1) + '. ' + nm(x) + '：' + x.t + (x.n ? '（注意：' + x.n + '）' : '')), '', wk.length ? '【強化】隔天做一次，動作做對比次數重要' : '', ...wk.map((x, i) => (i + 1) + '. ' + nm(x) + '：' + x.t + (x.n ? '（注意：' + x.n + '）' : '')), '', '出現麻、刺痛、頭暈或疼痛加劇就停止，下次回診告訴治療師。'].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+      const LBP = { flex: { t: '彎腰比較痛', L: ['仰臥屈膝，收縮腹部與臀部、腰貼床，撐 8 秒，4–10 次', '仰臥收縮腹部與臀部，一腳伸直慢慢抬高再放下，兩腳交替各 4 次（腳若麻痛就停）', '趴著用前臂撐起上半身，撐幾秒再放下，4–6 次', '側躺，上面的腿伸直、腳尖往內轉後往上抬，每側 6 次'], n: '先不要做抱膝貼胸、捲腹，起床後一小時內避免彎腰；上面伸展裡若有抱膝或貓背拱起，也先不做' },
+        ext: { t: '後仰比較痛', L: ['仰臥屈膝，收縮腹部與臀部撐 8 秒，4–10 次', '仰臥單膝抱向胸前（頭不用抬起來），默數 8 再放，兩側各 4 次', '跪姿一腳往側面滑出、伸展大腿內側，撐 5 下，3 次', '側躺，上面的腿往上抬，每側 6 次', '仰臥雙膝併攏，一起慢慢倒向左右，各 4 次，以不痛為限'], n: '先不要做趴著撐起、往後仰的動作' } };
+      const lbpSel = h('select', { class: 'inp', 'aria-label': '腰痛型態' }, h('option', { value: '' }, '腰痛自我運動：不加'), h('option', { value: 'flex' }, '彎腰比較痛'), h('option', { value: 'ext' }, '後仰比較痛'));
+      const lbpBox = h('div'); const lbpRender = () => { lbpBox.innerHTML = ''; const x = LBP[lbpSel.value]; if (!x) return; lbpBox.ap(h('section', null, h('h4', { class: 'ph' }, '急性腰痛的自我運動（' + x.t + '）'), h('p', { class: 'small' }, '先熱敷 10 分鐘、冰敷 5 分鐘交替（熱 4 次、冷 3 次，頭尾都是熱）；明顯紅腫發熱時先不要熱敷。'), h('ol', { class: 'hx-list' }, x.L.map((t) => h('li', { class: 'hx-w' }, t))), h('p', { class: 'small muted' }, '注意：' + x.n + '。運動中疼痛明顯加劇就停。'))); };
+      lbpSel.onchange = lbpRender; if (isL) lbpSel.classList.add('hx-hint');
+      const lbpTxt = () => { const x = LBP[lbpSel.value]; return x ? ['', '【急性腰痛的自我運動：' + x.t + '】先熱敷 10 分鐘、冰敷 5 分鐘交替（熱 4 冷 3，頭尾是熱）', ...x.L.map((t, i) => (i + 1) + '. ' + t), '注意：' + x.n + '。運動中疼痛明顯加劇就停。'] : []; };
+      const txt = () => ['居家運動單　' + today() + (name.value ? '　' + name.value : ''), '', '【伸展】每個動作 2–3 次，早晚各一輪；有拉到、不痛', ...st.map((x, i) => (i + 1) + '. ' + nm(x) + '：' + x.t + (x.n ? '（注意：' + x.n + '）' : '')), '', wk.length ? '【強化】隔天做一次，動作做對比次數重要' : '', ...wk.map((x, i) => (i + 1) + '. ' + nm(x) + '：' + x.t + (x.n ? '（注意：' + x.n + '）' : '')), ...lbpTxt(), '', '出現麻、刺痛、頭暈或疼痛加劇就停止，下次回診告訴治療師。'].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
       const sec = (title, L, cls) => L.length ? h('section', null, h('h4', { class: 'ph' }, title), h('ol', { class: 'hx-list' }, L.map((x) => h('li', { class: cls }, h('b', null, nm(x)), h('div', null, x.t), x.n ? h('div', { class: 'small muted' }, '注意：' + x.n) : null)))) : null;
       const ov = h('div', { class: 'hx-ov', role: 'dialog', 'aria-label': '居家運動單' });
       const close = () => { ov.remove(); document.body.classList.remove('hx-printing'); };
       ov.ap(h('div', { class: 'hx-sheet' },
         h('div', { class: 'row hx-bar' }, h('button', { class: 'btn pri', onclick: () => { document.body.classList.add('hx-printing'); window.print(); setTimeout(() => document.body.classList.remove('hx-printing'), 500); } }, '列印／存 PDF'),
           h('button', { class: 'btn', onclick: () => { const t = txt(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('已複製，可以貼到 LINE 傳給客人'), () => toast('無法複製')); } }, '複製文字'), h('span', { class: 'sp' }), h('button', { class: 'btn', onclick: close }, '關閉')),
-        h('h2', null, '居家運動單'), h('div', { class: 'row small muted' }, h('span', null, today()), name),
+        h('h2', null, '居家運動單'), h('div', { class: 'row small muted' }, h('span', null, today()), name, lbpSel),
         h('p', { class: 'small' }, '伸展每個動作 2–3 次、早晚各一輪，拉到有感覺但不痛；強化隔天做一次，動作做對比次數重要。'),
-        sec('伸展（放鬆偏緊的肌肉）', st, 'hx-s'), sec('強化（喚醒被拉長、無力的肌肉）', wk, 'hx-w'),
+        sec('伸展（放鬆偏緊的肌肉）', st, 'hx-s'), sec('強化（喚醒被拉長、無力的肌肉）', wk, 'hx-w'), lbpBox,
         h('p', { class: 'kb-conflict' }, '出現麻、刺痛、頭暈或疼痛加劇就停止，下次回診告訴治療師。'),
-        h('p', { class: 'small muted' }, '依本次評估自動整理，動作參考 Kendall、Janda、McGill、Sahrmann、Travell 的常見做法；請依課堂老師與治療師指導調整。')));
+        h('p', { class: 'small muted' }, '依本次評估自動整理，動作參考 Kendall、Janda、McGill、Sahrmann、Travell 的常見做法，腰痛自我運動依《脊椎手療法圖解》第 7 章與 McGill 對照；請依課堂老師與治療師指導調整。')));
       document.body.ap(ov);
     },
     // 依判讀到的部位，帶出症狀導覽、各家比較與關節力學條目
@@ -6788,9 +6798,22 @@ window.MER_NOTES = {
         const oth = Object.keys(F).filter((k) => k !== id).map((k) => figTitle(F[k])).filter((x) => x && x !== ans);
         return { stem: '這張示意圖的主題是？（圖中標題已遮住）', ans, opts: [...new Set(shuffle(same).concat(shuffle(oth)))].slice(0, 3), explain: f.cap, fig: id, hideTitle: true }; } },
   });
+  // 居家運動：急性腰痛自我運動（依 ax-jz-acute-ex 頁，《脊椎手療法圖解》第 7 章與 McGill 對照）
+  const HOME_LBP = [
+    ['客人彎腰比較痛（椎間盤型），下面哪一個動作在急性期最不適合教？', '動作 9：仰臥抬臀讓膝貼胸、背拱成圓形', ['動作 1：仰臥屈膝收縮腹部與臀部', '動作 10：側臥上側腿往上抬', '動作 6–7：俯臥用前臂撐起上半身'], '動作 9 是反覆的腰椎屈曲，McGill 反對反覆屈曲，尤其早上起床後；彎腰痛的人選 1、3–5、6–7、10。'],
+    ['客人後仰比較痛（小面關節、椎管狹窄），下面哪一個動作不要教？', '動作 6–7：俯臥用前臂撐起上半身', ['動作 2：仰臥單膝抱向胸前（只抱膝）', '動作 8：跪姿一腳往側面滑出', '動作 11：雙膝並攏一起倒向左右'], '俯臥撐起屬後仰（類似 McKenzie 伸展），後仰更痛的人不做；後仰痛選 1、2（只抱膝）、8、10、11。'],
+    ['書中運動前的冷熱交替，正確的做法是？', '熱敷 10 分鐘、冰敷 5 分鐘交替，熱 4 次冷 3 次，頭尾都是熱敷', ['冰敷 10 分鐘、熱敷 5 分鐘交替，頭尾都是冰敷', '只熱敷 20 分鐘，不需要冰敷', '熱敷和冰敷各 10 分鐘，各做 2 次'], '熱濕毛巾 10 分鐘 → 濕毛巾上放冰袋 5 分鐘，熱 4、冷 3，第一次和最後一次都是熱敷。腫熱明顯的頭兩天多數教材建議先冷敷。'],
+    ['客人做居家腰痛運動時疼痛明顯加劇，應該怎麼建議？', '停止運動，回去找醫師或治療者討論', ['忍一下，多做幾次就會鬆開', '改成加倍次數，練到不痛為止', '換成動作 12 的強力屈曲來拉開'], '書中明寫：運動中疼痛明顯加劇就停，回去找醫師或治療者討論。'],
+    ['動作 12（仰臥雙腿抬到垂直再往頭的方向壓到與床面平行）哪一種人不適合做？', '急性腰痛、椎間盤問題、高血壓或青光眼的人', ['想伸展大腿內側的人', '臀中肌無力的人', '肩頸緊繃、想放鬆上背的人'], '動作 12 接近倒立式的強力屈曲，急性腰痛、椎間盤問題、高血壓、青光眼都不做。'],
+    ['McGill 為什麼特別提醒「早上起床一小時內」不要做反覆彎腰的動作？', '剛起床椎間盤含水量高，反覆屈曲對椎間盤的負擔較大', ['剛起床肌肉太熱，容易拉傷', '早上血壓最低，容易頭暈', '早上關節液最少，關節會卡住'], 'McGill 的理由是夜間平躺後椎間盤吸水變飽滿，起床初期反覆屈曲的壓力較大；所以動作 9 這類反覆屈曲在急性期不建議。'],
+    ['教客人急性腰痛自我運動時，出現下列哪一種情況要請客人立即就醫？', '大小便異常、鞍區（會陰周圍）麻木或腿越來越無力', ['伸展時大腿後側有拉緊感', '做完動作 1 腹部有痠感', '冷熱交替後皮膚微紅'], '這些是馬尾症候群等神經壓迫的警訊（見神經警訊條目），要立即就醫，不做居家運動。'],
+    ['教居家運動的原則，下面哪一個正確？', '每次只教 2–3 個動作，確認客人做對、做完症狀變輕才繼續', ['一次把 12 個動作全教完，讓客人自己挑', '只給書面講義，不需要示範', '動作越多越好，每個至少做 30 次'], '頁面「推拿師怎麼用」：每次只教 2–3 個動作，確認做對，做完症狀變輕才繼續。'],
+  ];
+  PQ['home-lbp'] = { topic: '居家運動', name: '急性腰痛自我運動', pool: () => HOME_LBP.map((x, i) => String(i)),
+    make(id) { const [stem, ans, opts, explain] = HOME_LBP[+id]; return { stem, ans, opts: opts.slice(), explain, go: ['kb', 'ax-jz-acute-ex'] }; } };
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
-  const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀'];
+  const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀', '居家運動'];
 
   // ===== 部位地圖、練習依部位出題、示意圖部位篩選共用的部位定義 =====
   const TQ_BOOKS = [['Greenman', /Greenman/], ['Chaitow（MET）', /Muscle Energy Techniques|Chaitow《/], ['NMT', /Neuromuscular Techniques/], ['Kendall', /Kendall/], ['Trail Guide', /Trail Guide/], ['Maitland', /Maitland/], ['McGill', /McGill/], ['Shacklock', /Shacklock/], ['Janda', /Janda/], ['Sahrmann', /Sahrmann/], ['Bergmann', /Bergmann|Chiropractic Technique/], ['《推拿手法學》', /推拿手法學/], ['經筋類書', /經筋|薛立功|黃敬偉/], ['整脊／整復類書', /整脊醫學|整復醫學|脊椎手療法|四肢手療法|中國整脊學/], ['宣蟄人', /宣蟄人|軟組織外科/], ['古籍', /醫宗金鑑|靈樞|素問/]];
