@@ -1161,7 +1161,10 @@ select.inp.hx-hint { border-color: var(--weak, #2f6db3); box-shadow: 0 0 0 2px r
       const AI = await import(B + 'firebase-ai.js');
       const ai = AI.getAI(fb.app, { backend: new AI.GoogleAIBackend() });
       // 模型清單：設定檔的順序＋備用；忙碌或額度用完時自動換下一個，並記住冷卻時間（同一台裝置）
-      const models = [...new Set([].concat(C.models || [], ['gemini-2.5-flash', 'gemini-2.5-flash-lite']))];
+      const models = [...new Set([].concat(C.models || [], ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']))];
+      // 思考程度：Gemini 3.x 預設 MEDIUM 很慢（實測一題 1–2 分鐘），整理本站資料用 LOW 就夠；2.5 Flash 用預算；Flash-Lite 預設就很少思考
+      const TL = (AI.ThinkingLevel && AI.ThinkingLevel.LOW) || 'LOW'; const noThink = new Set();
+      const thinkCfg = (m) => noThink.has(m) ? null : /flash-lite/.test(m) ? null : /^gemini-3\./.test(m) ? { thinkingLevel: TL } : /^gemini-2\.5-flash$/.test(m) ? { thinkingBudget: 1024 } : null;
       const coolKey = (m) => 'tn_ai_cool_' + m;
       const cooled = (m) => { try { return +localStorage.getItem(coolKey(m)) > Date.now(); } catch (e) { return false; } };
       const cool = (m, ms) => { try { localStorage.setItem(coolKey(m), String(Date.now() + ms)); } catch (e) { } };
@@ -1183,10 +1186,12 @@ select.inp.hx-hint { border-color: var(--weak, #2f6db3); box-shadow: 0 0 0 2px r
         let lastErr = null, lastKind = 'other';
         for (let round = 0; round < 2; round++) {
           for (const name of order) {
-            const model = AI.getGenerativeModel(ai, { model: name, generationConfig: json ? { responseMimeType: 'application/json' } : {} });
+            const gc = json ? { responseMimeType: 'application/json' } : {}; const tc = thinkCfg(name); if (tc) gc.thinkingConfig = tc;
+            const model = AI.getGenerativeModel(ai, { model: name, generationConfig: gc });
             try { const r = await model.generateContent(parts); window.TN_AI.last = name; return r.response.text(); }
             catch (e) {
               const m = String((e && e.message) || e); const k = kind(m); lastErr = m; lastKind = k; console.warn('AI', name, k, m);
+              if (tc && /thinking/i.test(m) && !noThink.has(name)) { noThink.add(name); order.splice(order.indexOf(name) + 1, 0, name); continue; } // 這個模型不接受思考設定：同一個模型不帶設定再試一次
               if (k === 'missing') { cool(name, 7 * 864e5); continue; }
               if (k === 'busy') { cool(name, 10 * 6e4); continue; }
               if (k === 'quota') { cool(name, /per.?day|daily|PerDay/i.test(m) ? 12 * 36e5 : 2 * 6e4); continue; }
@@ -3443,7 +3448,7 @@ window.MER_NOTES = {
       if (this.example) { this.example = false; const t = this.left.querySelector('.ex-tag'); if (t) t.remove(); }
       this.persist(); this.renderSteps(); this.renderGroups(); this.renderRight();
     },
-    persist() { store.set('assess', this.example ? null : this.sel); store.set('assess_vas', this.vas); },
+    persist() { store.set('assess', this.example ? null : this.sel); store.set('assess_vas', this.vas); if (!this.example) store.set('assess_t', Date.now()); },
     compute() {
       const sel = this.sel;
       const pats = [];
@@ -4190,7 +4195,11 @@ window.MER_NOTES = {
   // =====================================================================
   const ASK_VOCAB = ['下背痛', '下背', '腰痛', '頸痛', '肩痛', '膝痛', '腳踝', '臀部', '大腿', '小腿', '手臂', '手指', '腳趾', '痛', '麻', '緊', '痠', '腫', '熱', '無力', '僵硬', '抽筋', '卡住', '放射', '頭痛', '頭暈', '落枕', '閃腰', '坐骨神經痛', '手麻', '腳麻', '五十肩', '網球肘', '高爾夫球肘', '長短腳', '高低肩', '骨盆', '側彎', '駝背', '圓肩', '前傾', '後傾', '膝', '踝', '腰', '肩', '頸', '背', '臀', '鼠蹊', '足跟', '足底', '手腕', '手肘', '肩胛', '薦椎', '尾椎', '肋', '胸悶', '呼吸', '扭傷', '久坐', '久站', '彎腰', '後仰', '轉頭', '舉手', '上樓梯', '蹲', '走路', '晚上', '早上', '孕', '產後', '經痛', '失眠', '眼睛'];
   const Ask = {
-    hist: store.get('ask_hist', []), busy: false, withAssess: true, mode: 'auto',
+    hist: store.get('ask_hist', []), busy: false, withAssess: null, mode: 'auto',
+    // 評估頁的結果多久以前記錄的；超過 2 小時（或不知道時間）預設不帶入，避免把上一位客人的檢查結果混進新問題
+    assessAge() { const t = store.get('assess_t', 0); return t ? Date.now() - t : Infinity; },
+    useAssess() { return this.withAssess === null ? this.assessAge() < 2 * 36e5 : this.withAssess; },
+    ageTxt(ms) { if (!isFinite(ms)) return '記錄時間不明'; const m = Math.round(ms / 6e4); return m < 60 ? m + ' 分鐘前' : m < 48 * 60 ? Math.round(m / 60) + ' 小時前' : Math.round(m / 1440) + ' 天前'; },
     build(root) {
       this.root = root;
       root.ap(h('div', { class: 'sec-h' }, h('h2', null, 'AI 問答'), h('span', { class: 'muted small' }, '描述客人的症狀或問一個知識點；先從本站資料找出相關內容，再由 AI 整合成答覆')));
@@ -4210,7 +4219,7 @@ window.MER_NOTES = {
       F.ap(h('div', { class: 'seg ask-modes', role: 'radiogroup' }, modes.map(([k, n]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(this.mode === k), class: this.mode === k ? 'on' : '', onclick: () => { this.mode = k; this.renderForm(); } }, n))),
         ta,
         h('div', { class: 'row', style: { marginTop: '8px' } }, vb,
-          nSel ? h('label', { class: 'small row', style: { gap: '4px' } }, h('input', { type: 'checkbox', checked: this.withAssess, onchange: (e) => (this.withAssess = e.target.checked) }), '帶入目前評估結果（' + nSel + ' 項）') : null,
+          nSel ? h('label', { class: 'small row', style: { gap: '4px' } }, h('input', { type: 'checkbox', checked: this.useAssess(), onchange: (e) => (this.withAssess = e.target.checked) }), '帶入評估頁的結果（' + nSel + ' 項，' + this.ageTxt(this.assessAge()) + '；不是同一位客人就不要勾）') : null,
           h('span', { class: 'sp' }),
           h('button', { class: 'btn pri', disabled: this.busy, onclick: () => this.ask(ta.value) }, this.busy ? '整理中…' : '送出')),
         this.status,
@@ -4235,7 +4244,7 @@ window.MER_NOTES = {
     },
     extract(q) {
       const STOP = new Set(['肌肉', '穴位', '經筋', '客人', '問題', '怎麼', '什麼', '哪些', '可以', '放鬆', '處理', '關係', '差別', '方法']);
-      const SYN = { 下背: ['腰', '腰椎', '下背痛'], 前傾: ['第一角度', '① A'], 後傾: ['第一角度', '① P'], 外八: ['外轉'], 內八: ['內轉'], 拇指: ['C6', '正中神經', '腕隧道'], 食指: ['C6', '正中神經'], 中指: ['C7'], 小指: ['C8', '尺神經'], 無名指: ['C8', '尺神經'], 膝內側: ['鵝足', '半月板', '內側副韌帶'], 膝外側: ['髂脛束', '跑者膝'], 膝前: ['髕骨', '股四頭'], 蹲: ['半月板', '髕骨'], 落枕: ['提肩胛肌', '胸鎖乳突肌', '轉頭'], 閃腰: ['急性腰閃傷', '腰閃傷'], 閃到腰: ['急性腰閃傷'], 坐骨神經: ['梨狀肌', '直腿抬高'], 晚上: ['夜間'], 麻: ['神經', '皮節'], 舉手: ['旋轉肌袖', '夾擠', '五十肩'], 彎腰: ['前彎', '椎間盤'], 後仰: ['小面關節'], 久坐: ['坐'], 頭痛: ['頭痛分經'], 鼠蹊: ['恥骨', '第三角度', '內收肌'], 長短腳: ['第一角度', '第三角度'], 側彎: ['側彎', '第三角度'] };
+      const SYN = { 下背: ['腰', '腰椎', '下背痛'], 前傾: ['第一角度', '① A'], 後傾: ['第一角度', '① P'], 外八: ['外轉'], 內八: ['內轉'], 拇指: ['C6', '正中神經', '腕隧道'], 食指: ['C6', '正中神經'], 中指: ['C7'], 小指: ['C8', '尺神經'], 無名指: ['C8', '尺神經'], 膝內側: ['鵝足', '半月板', '內側副韌帶'], 膝外側: ['髂脛束', '跑者膝'], 膝前: ['髕骨', '股四頭'], 蹲: ['半月板', '髕骨'], 落枕: ['提肩胛肌', '胸鎖乳突肌', '轉頭'], 閃腰: ['急性腰閃傷', '腰閃傷'], 閃到腰: ['急性腰閃傷'], 坐骨神經: ['梨狀肌', '直腿抬高'], 晚上: ['夜間'], 麻: ['神經', '皮節'], 舉手: ['旋轉肌袖', '夾擠', '五十肩'], 彎腰: ['前彎', '椎間盤'], 後仰: ['小面關節'], 久坐: ['坐'], 頭痛: ['頭痛分經'], 鼠蹊: ['恥骨', '第三角度', '內收肌'], 長短腳: ['第一角度', '第三角度'], 側彎: ['側彎', '第三角度'], 舉不起來: ['手舉不高', '肩痛', '旋轉肌袖', '夾擠', '五十肩'], 舉不高: ['手舉不高', '肩痛', '旋轉肌袖'], 抬不起來: ['手舉不高', '肩痛'], 肩膀: ['肩痛', '肩'], 腳底: ['足底', '腳跟痛', '足底痛'], 腳跟: ['足底', '腳跟痛'], 第一步: ['足底筋膜'], 後腦勺: ['後腦', '枕下', '頭痛'], 胸口: ['胸痛', '胸'], 跟腱: ['阿基里斯腱', '跑者'], 扭到腳: ['腳踝扭傷', '踝'], 抽筋: ['小腿痛、抽筋', '腓腸肌'] };
       const found = []; this.terms().forEach(([t, o]) => { if (!STOP.has(t) && q.includes(t)) found.push(Object.assign({ t, w: 1 }, o)); });
       // 被更長的詞包含的短詞降權
       found.forEach((x) => { if (found.some((y) => y !== x && y.t.length > x.t.length && y.t.includes(x.t))) x.w = 0.6; });
@@ -4277,7 +4286,7 @@ window.MER_NOTES = {
       const mus = new Map(); const add = (id, w, why) => { if (!MU[id]) return; const o = mus.get(id) || { w: 0, why: new Set() }; o.w += w; if (why) o.why.add(why); mus.set(id, o); };
       hits.filter((x) => x.k === 'm').forEach((x) => add(x.id, 3, '問題中提到'));
       lp.forEach((p, i) => { (p.tight || []).forEach(([m, , w]) => add(m, (w || 1) * (1.5 - i * 0.2), '緊（' + p.name.replace(/（.*?）/g, '') + '）')); (p.weak || []).forEach(([m, , w]) => add(m, (w || 1) * 0.6, '無力或被拉長（' + p.name.replace(/（.*?）/g, '') + '）')); });
-      const sx = KB.all().filter((it) => /^sx-/.test(it.id) && it.id !== 'sx-index' && (it.tags || []).some((t) => t !== '症狀導覽' && t.length >= 2 && q.includes(t))).slice(0, 2);
+      const qx = q + ' ' + hits.filter((x) => x.k === 'syn').map((x) => x.t).join(' '); const sx = KB.all().filter((it) => /^sx-/.test(it.id) && it.id !== 'sx-index' && (it.tags || []).some((t) => t !== '症狀導覽' && t.length >= 2 && qx.includes(t))).slice(0, 2);
       sx.forEach((it) => (it.muscles || []).forEach((m, i) => add(m, 1.2 - i * 0.1, '常見來源（' + it.title.replace(/^症狀導覽：/, '').replace(/（.*$/, '') + '）')));
       const top = [...mus.entries()].sort((a, b) => b[1].w - a[1].w).slice(0, 6);
       const pts = new Set(); hits.filter((x) => x.k === 'p').forEach((x) => pts.add(x.id)); lp.forEach((p) => (p.points || []).slice(0, 3).forEach((x) => pts.add(x))); top.forEach(([m]) => (MU[m].points || []).slice(0, 1).forEach((x) => pts.add(x)));
@@ -4296,15 +4305,18 @@ window.MER_NOTES = {
       L.push('5. **處理後復評**：重做同一個動作或測試，比較疼痛分數與角度；沒有改善就往上下游找。');
       const hx = top.map(([m]) => [m, (window.HOMEX || {})[m]]).filter(([, x]) => x && (x.s || x.w)).slice(0, 4);
       if (hx.length) { L.push('### 居家運動'); hx.forEach(([m, x]) => L.push('- ' + MU[m].name.replace(/（.*?）/g, '') + '：' + (x.s ? '伸展——' + x.s : '強化——' + x.w) + (x.n ? '（' + x.n + '）' : ''))); }
-      if (!lp.length && !top.length && !sx.length) return '';
+      if (!lp.length && !top.length && !sx.length) return red.length ? '**先排除警訊**：⚠️ ' + red.join('；') + '。有這些情況先轉介，推拿只做周邊放鬆（[[k:k-redflag]]）。' : '';
       return L.join('\n');
     },
+    // 自動判斷：描述客人狀況＝症狀評估；問定義、差別、位置、怎麼摸＝知識查詢
+    autoMode(q) { if (/什麼是|是什麼|的差別|差在哪|怎麼分|有什麼不同|在哪(裡)?[？?]?$|怎麼摸|怎麼找|會怎樣|原理|為什麼會/.test(q)) return 'kb';
+      return /客人|個案|患者|病人|痛|麻|僵|緊|腫|扭傷|扭到|閃到|落枕|卡住|不舒服|抽筋|無力|舉不起來|抬不起來|轉不過去|彎不下去/.test(q) ? 'diag' : 'kb'; },
     // ---- 問 AI ----
     async ask(q) {
       q = String(q || '').trim(); if (q.length < 3) { this.status.textContent = '請多描述一點：哪裡、怎樣不舒服、多久、什麼時候加重。'; return; }
       if (this.busy) return;
       const hits = this.extract(q); const refs = this.retrieve(q, hits);
-      const mode = this.mode !== 'auto' ? this.mode : (/客人|個案|患者|病人|痛|麻|僵|緊|腫|扭傷|閃到|不舒服|抽筋|無力/.test(q) && !/^(什麼是|請問.*是什麼|.*的差別|.*怎麼摸|.*在哪)/.test(q) ? 'diag' : 'kb');
+      const mode = this.mode !== 'auto' ? this.mode : Ask.autoMode(q);
       const lp0 = mode === 'diag' ? this.localPatterns(q, hits) : []; const cand0 = mode === 'diag' ? this.findingCands(q, hits) : [];
       const entry = { q, t: Date.now(), mode, refs: refs.map((r) => r.id), ans: null, err: '', local: mode === 'diag' ? this.localPlan(q, hits, lp0, cand0) : '' };
       this.hist.unshift(entry); this.hist = this.hist.slice(0, 30); this.draft = ''; this.busy = true; this.renderForm(); this.renderOut();
@@ -4313,7 +4325,7 @@ window.MER_NOTES = {
       if (!Auth.isAdmin) { const k = 'ask_n_' + new Date().toISOString().slice(0, 10); const n = store.get(k, 0); if (n >= 30) { entry.err = '今天的 AI 問答次數已達上限（30 次），明天再試。'; this.done(); return; } store.set(k, n + 1); }
       const cand = cand0; const lp = lp0; entry.lp = lp.map((p) => p.id);
       const lpText = lp.map((p) => '【' + p.id + '】' + p.name + '\n說明：' + (p.desc || '') + '\n處理：' + (p.tech || '') + ((p.confirm || []).length ? '\n再確認：' + p.confirm.map((c) => c.text.replace(/^再確認：/, '')).join('；') : '')).join('\n\n');
-      const asum = this.withAssess && Object.keys(Assess.sel || {}).length ? Assess.summary() : null;
+      const asum = this.useAssess() && Object.keys(Assess.sel || {}).length ? Assess.summary() : null;
       const pats = window.PATTERNS.map((p) => p.id + '｜' + p.name + '｜' + String(p.desc || '').slice(0, 60)).join('\n');
       const prev = this.hist.slice(1, 3).filter((x) => x.ans).map((x) => 'Q：' + x.q + '\nA：' + String(x.ans.answer || '').slice(0, 600)).join('\n\n');
       const ctx = refs.map((r) => '【' + r.id + '】' + r.title + '（' + (r.src || '') + '）\n' + r.text).join('\n\n');
@@ -4329,7 +4341,7 @@ window.MER_NOTES = {
       const schema = '只輸出一個 JSON 物件，不要其他文字：{"answer": markdown 字串, "patterns": [{"id": 評估規則 id, "why": 一句理由}]（知識問答可空）, "check": [{"f": 評估項目 id, "why": 為什麼要查}]（只能用「可對應的評估項目」中的 id，可空）, "muscles": [肌肉 id], "points": [穴位 id], "refs": [引用的條目 id], "refer": 是否建議先轉介（true/false）, "followups": [最多 3 個延伸問題]}';
       const prompt = head + '\n' + task + '\n' + schema
         + '\n\n=== 使用者的問題 ===\n' + q
-        + (asum ? '\n\n=== 目前評估頁已記錄的結果 ===\n' + asum.path + '\n' + asum.assess : '')
+        + (asum ? '\n\n=== 評估頁已記錄的結果（' + this.ageTxt(this.assessAge()) + '記錄；使用者選擇帶入。只用和問題描述相符的部分，引用時寫明「評估頁記錄」，不要說成使用者這次的描述） ===\n' + asum.path + '\n' + asum.assess : '')
         + (prev ? '\n\n=== 先前的對話（參考） ===\n' + prev : '')
         + (cand.length ? '\n\n=== 可對應的評估項目（id｜項目｜所屬站） ===\n' + cand.map((c) => c.f.id + '｜' + c.f.label + '｜' + c.g).join('\n') : '')
         + (lpText ? '\n\n=== 本機比對最可能的評估規則（完整內容） ===\n' + lpText : '')
