@@ -6868,6 +6868,12 @@ window.MER_NOTES = {
       if (t.length > 110) t = t.slice(0, 108) + '…';
       const oth = shuffle(NVLOC().filter((k) => k !== id)).map((k) => N[k].name);
       return { stem: (pick ? '「怎麼摸」的描述：' : '「位置」的描述：') + '「' + t + '」——這是哪一條神經？', ans: nm, opts: oth.slice(0, 3), explain: '完整的觸診定位與注意事項見這條神經的頁面（位置、怎麼摸、怎麼確認、注意）。', go: ['kb', 'nv:' + id] }; } };
+  // 肌力測試怎麼做：Kendall 的阻力位置與方向（LOCATE.mu 裡的「徒手肌力測試怎麼做（Kendall）」區塊；干擾選項取自其他部位的肌肉）
+  const KDMMT = () => { const L = (window.LOCATE || {}).mu || {}; const out = {}; Object.entries(L).forEach(([id, arr]) => { (arr || []).forEach((b) => { if (!b || !/Kendall/.test(b.t || '') || !/肌力/.test(b.t || '')) return; const g = (lab) => ((b.s || []).find((x) => x.indexOf('**' + lab + '**') === 0) || '').replace(/^\*\*[^*]+\*\*：/, '').trim();
+      const r = g('阻力'), mv = g('測試動作'), pos = g('體位'); if (r && mv && MUQ(id)) out[id] = { r, mv, pos }; }); }); return out; };
+  PQ['kd-mmt'] = { topic: '評估判讀', name: '肌力測試怎麼做', pool: () => Object.keys(KDMMT()),
+    make(id) { const D = KDMMT(), me = D[id]; const reg = (MUQ(id) || {}).region; const oth = shuffle(Object.keys(D).filter((k) => k !== id && (MUQ(k) || {}).region !== reg)).map((k) => D[k].r).filter((x) => x !== me.r);
+      return { stem: 'Kendall 測「' + muName(id) + '」：' + (me.pos ? me.pos + ' ' : '') + me.mv + ' 阻力應該壓在哪裡、往哪個方向？', ans: me.r, opts: [...new Set(oth)].slice(0, 3), explain: '阻力要正對這條肌肉拉力線的反方向，逐漸加壓；完整步驟見肌肉頁的「徒手肌力測試怎麼做（Kendall）」。', go: ['kb', 'mu:' + id] }; } };
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
   const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀', '居家運動'];
