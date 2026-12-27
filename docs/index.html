@@ -1161,8 +1161,8 @@ select.inp.hx-hint { border-color: var(--weak, #2f6db3); box-shadow: 0 0 0 2px r
       const AI = await import(B + 'firebase-ai.js');
       const ai = AI.getAI(fb.app, { backend: new AI.GoogleAIBackend() });
       // 模型清單：設定檔的順序＋備用；忙碌或額度用完時自動換下一個，並記住冷卻時間（同一台裝置）
-      const models = [...new Set([].concat(C.models || [], ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']))];
-      // 思考程度：Gemini 3.x 預設 MEDIUM 很慢（實測一題 1–2 分鐘），整理本站資料用 LOW 就夠；2.5 Flash 用預算；Flash-Lite 預設就很少思考
+      const models = [...new Set([].concat(C.models || [], ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash']))];
+      // 思考程度：Gemini 3.x Flash 預設 MEDIUM，整理本站資料用 LOW 就夠（3.8 Flash 改 LOW 後仍要 1–3 分鐘，所以預設先用 Flash-Lite）；2.5 Flash 用預算；Flash-Lite 預設就很少思考
       const TL = (AI.ThinkingLevel && AI.ThinkingLevel.LOW) || 'LOW'; const noThink = new Set();
       const thinkCfg = (m) => noThink.has(m) ? null : /flash-lite/.test(m) ? null : /^gemini-3\./.test(m) ? { thinkingLevel: TL } : /^gemini-2\.5-flash$/.test(m) ? { thinkingBudget: 1024 } : null;
       const coolKey = (m) => 'tn_ai_cool_' + m;
@@ -4333,10 +4333,10 @@ window.MER_NOTES = {
         + '1. 只根據下方「本站資料」與評估規則回答；資料沒有的就說不知道或建議請教老師，不要編造。\n'
         + '2. 老師的手寫課堂筆記（來源含「筆記」）是標準；錄音與參考書和筆記不同時，以筆記為準，其他說法可簡短標為「其他說法（參考）」。\n'
         + '3. 這是學習與評估輔助，不是醫療診斷。出現警訊（外傷劇痛變形、夜間痛發燒體重減輕、大小便異常或會陰麻木、進行性無力、胸痛冒冷汗、突發劇烈頭痛、兩側或上下肢同時麻）要先寫「先轉介」。不建議頸部高速扳動、侵入性處置。\n'
-        + '4. 引用本站條目時用 [[k:條目id]]（只能用下面列出的 id）；提到肌肉、穴位、經筋時盡量用 [[m:肌肉id]]、[[p:穴位id]]、[[s:經筋id]]。\n'
-        + '5. 簡潔、條列、實用。\n';
+        + '4. 引用本站條目時用 [[k:條目id]]（只能用下面列出的 id）；提到肌肉、穴位、經筋時盡量用 [[m:肌肉id]]、[[p:穴位id]]、[[s:經筋id]]；提到神經時寫 [[k:nv:神經id]]（例如 [[k:nv:n-sciatic]]），不要用其他寫法。\n'
+        + '5. 簡潔、條列、實用。answer 裡提到評估規則時寫規則名稱，不要寫 id（id 只放在 patterns 欄位）。\n';
       const task = mode === 'diag'
-        ? '任務：根據客人的描述做評估推理，並**提出可以直接執行的處理方案**（不是只列相關知識）。answer 依序寫：**先排除警訊**（有就寫轉介）→ **可能的模式**（1–3 個，各一兩句理由，用規則名稱）→ **再確認的檢查**（具體怎麼做、陽性表徵）→ **處理方案**：依「先地基、再脊椎、最後局部」寫成編號步驟，每步寫清楚部位、手法名稱（用本站手法清單的名稱）、客人姿勢、力道與時間、要找的結或穴位、做完怎麼復評 → **居家運動**（1–3 個，寫次數）→ **下次回診看什麼、什麼情況要轉介**。資訊不足時仍先給初步方案，並列出還需要問的問題。可以參考「本機初步方案」但要修正、補足它。'
+        ? '任務：根據客人的描述做評估推理，並**提出可以直接執行的處理方案**（不是只列相關知識）。answer 依序寫：**先排除警訊**（有就寫轉介）→ **可能的模式**（1–3 個，各一兩句理由，用規則名稱）→ **再確認的檢查**（具體怎麼做、陽性表徵）→ **處理方案**：依「先地基、再脊椎、最後局部」寫成編號步驟，每步寫清楚部位、手法名稱（用本站手法清單的名稱）、客人姿勢、力道與時間、要找的結或穴位、做完怎麼復評 → **居家運動**（1–3 個，寫次數）→ **下次回診看什麼、什麼情況要轉介**。資訊不足時仍先給初步方案，並列出還需要問的問題。可以參考「本機初步方案」但要修正、補足它。手法與居家運動要和症狀方向一致：彎腰比較痛（屈曲不耐、椎間盤型）不要建議抱膝貼胸、捲腹、雙腳過頭等屈曲動作或屈曲姿勢的牽引；後仰比較痛（小面關節、椎管狹窄）不要建議俯臥撐起等後仰動作（[[k:ax-jz-acute-ex]]）。整個 answer 控制在約 1500 字內。'
         : '任務：回答知識點問題，整合本站多個條目的內容，先給結論再分點說明，指出課堂筆記怎麼說、哪些是補充。';
       const schema = '只輸出一個 JSON 物件，不要其他文字：{"answer": markdown 字串, "patterns": [{"id": 評估規則 id, "why": 一句理由}]（知識問答可空）, "check": [{"f": 評估項目 id, "why": 為什麼要查}]（只能用「可對應的評估項目」中的 id，可空）, "muscles": [肌肉 id], "points": [穴位 id], "refs": [引用的條目 id], "refer": 是否建議先轉介（true/false）, "followups": [最多 3 個延伸問題]}';
       const prompt = head + '\n' + task + '\n' + schema
@@ -4351,15 +4351,18 @@ window.MER_NOTES = {
         + '\n\n=== 本站資料（條目） ===\n' + (ctx || '（沒有找到直接相關的條目）')
         + '\n\n肌肉 id：' + window.MUSCLES.map((m) => m.id + '=' + m.name.replace(/（.*?）/g, '')).join('；');
       try {
-        this.status.textContent = AI_NAME + ' 正在整理答覆…';
-        const r = await s.json(prompt.slice(0, 32000), { modelTier: 'default' });
+        const t0 = Date.now(); const tick = () => { const sec = Math.round((Date.now() - t0) / 1000); if (this.status) this.status.textContent = AI_NAME + ' 正在整理答覆…已等 ' + sec + ' 秒（通常幾秒到半分鐘；主要模型忙碌時會換備用模型，可能要 1–3 分鐘；可以先看下面本機整理的方案）'; };
+        tick(); const iv = setInterval(tick, 1000);
+        let r; try { r = await s.json(prompt.slice(0, 32000), { modelTier: 'default' }); } finally { clearInterval(iv); }
         const arr = (v) => (Array.isArray(v) ? v : []);
         const P = {}; window.PATTERNS.forEach((p) => (P[p.id] = p));
         // AI 有時用名稱代替 id：能對上手法或條目就換成 id，對不上就只留文字
-        const fixRef = (txt) => String(txt || '').replace(/\[\[([mpsk]):([^\]]+)\]\]/g, (m0, k, id) => { id = id.trim(); if (k === 'm' && MU[id]) return m0; if (k === 'p' && PT[id]) return m0; if (k === 's' && SIN[id]) return m0; if (k === 'k' && KB.has(id)) return m0;
+        const fixRef = (txt) => String(txt || '').replace(/\[\[(nv|n|pt|bn|b):([^\]]+)\]\]/g, (m0, k, id) => { id = id.trim(); if (k === 'pt' && PT[id]) return '[[p:' + id + ']]'; if ((k === 'nv' || k === 'n') && KB.has('nv:' + id)) return '[[k:nv:' + id + ']]'; if (k === 'nv' && KB.has(id)) return '[[k:' + id + ']]'; if ((k === 'bn' || k === 'b') && KB.has(id)) return '[[k:' + id + ']]'; return '「' + ((NV()[id] || {}).name || id) + '」'; }).replace(/\[\[([mpsk]):([^\]]+)\]\]/g, (m0, k, id) => { id = id.trim(); if (k === 'k' && /^pt:/.test(id) && PT[id.slice(3)]) return '[[p:' + id.slice(3) + ']]'; if (k === 'm' && MU[id]) return m0; if (k === 'p' && PT[id]) return m0; if (k === 's' && SIN[id]) return m0; if (k === 'k' && KB.has(id)) return m0;
           const nm = id.replace(/[（(].*$/, ''); const t = (window.TECHS || []).find((x) => x.name === id || x.name.startsWith(nm)); if (t) return '[[k:' + t.id + ']]';
           const mu = window.MUSCLES.find((x) => x.name.replace(/（.*?）/g, '') === nm); if (mu) return '[[m:' + mu.id + ']]'; const pt = window.POINTS.find((x) => x.name === nm); if (pt) return '[[p:' + pt.id + ']]'; return '「' + id + '」'; });
-        entry.ans = { answer: fixRef(r.answer), patterns: arr(r.patterns).filter((x) => x && P[x.id]).slice(0, 4), check: arr(r.check).filter((x) => x && FIND[x.f]).slice(0, 8), muscles: arr(r.muscles).map(String).filter((x) => MU[x]).slice(0, 10), points: arr(r.points).map(String).filter((x) => PT[x]).slice(0, 10), refs: arr(r.refs).map(String).filter((x) => KB.has(x)).slice(0, 10), refer: !!r.refer, followups: arr(r.followups).map(String).slice(0, 3) };
+        // AI 有時把評估規則 id（p_disc）寫進答覆：前後已有名稱就拿掉 id，沒有就換成名稱
+        const fixPat = (txt) => String(txt || '').replace(/(\s?)[（(]?[`「『]?\b(p_[a-z0-9_]+)\b[`」』]?[）)]?(\s?)/g, (m0, sp1, id, sp2, off, all) => { const pp = P[id]; if (!pp) return m0; const nm = pp.name.replace(/（.*?）/g, ''); const near = all.slice(Math.max(0, off - 24), off + m0.length + 24); return near.includes(nm.slice(0, Math.min(4, nm.length))) ? (sp1 && sp2 ? ' ' : '') : sp1 + '「' + nm + '」' + sp2; });
+        entry.ans = { answer: fixPat(fixRef(r.answer)), patterns: arr(r.patterns).filter((x) => x && P[x.id]).slice(0, 4), check: arr(r.check).filter((x) => x && FIND[x.f]).slice(0, 8), muscles: arr(r.muscles).map(String).filter((x) => MU[x]).slice(0, 10), points: arr(r.points).map(String).filter((x) => PT[x]).slice(0, 10), refs: arr(r.refs).map(String).filter((x) => KB.has(x)).slice(0, 10), refer: !!r.refer, followups: arr(r.followups).map(String).slice(0, 3) };
       } catch (e) {
         const code = e && e.code;
         entry.err = code === 'busy' ? AI_NAME + ' 的伺服器目前太忙（已自動換模型重試仍失敗），請過幾分鐘再試；下面先提供本機整理的方案。' : code === 'rate_limited' ? AI_NAME + ' 的免費額度暫時用完（已自動換模型重試），請稍後再試；下面先提供本機整理的方案。' : code === 'not_granted' ? (FB ? 'AI 功能尚未啟用或沒有權限。' : '你沒有允許這個頁面使用 Claude。') : 'AI 整理失敗，請再試一次。（' + String((e && e.message) || e).slice(0, 80) + '）';
@@ -4967,8 +4970,9 @@ window.MER_NOTES = {
         return s; };
       // 極簡 markdown：段落、**粗體**、- 清單、表格 |a|b|、[[m:id]] [[p:id]] [[s:id]] 連結
       const lines = String(text).split('\n'); let html = ''; let inList = false; let tbl = [];
-      const inline = (s) => pdfPg(esc(s)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[\[([mpsrk]):([\w-]+)\]\]/g, (m0, k, id) => {
+      const inline = (s) => pdfPg(esc(s)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[\[([mpsrk]):([\w-]+(?::[\w-]+)?)\]\]/g, (m0, k, id) => {
         if (k === 'm' && !MU[id] && MUX[id]) { k = 'k'; id = 'mx-' + id; }
+        if (k === 'k' && /^pt:/.test(id) && PT[id.slice(3)]) { k = 'p'; id = id.slice(3); }
         const name = k === 'm' ? (MU[id] || {}).name : k === 'p' ? (PT[id] || {}).name : k === 's' ? (SIN[id] || {}).name : k === 'k' ? this.title(id) : (NODE[id] || {}).name; return name ? `<a class="link ref" role="button" href="#" data-k="${k}" data-id="${id}">${esc(name)}</a>` : (k === 'k' ? id : m0); });
       const flushT = () => { if (!tbl.length) return; html += '<div class="tblwrap"><table>' + tbl.map((r, i) => '<tr>' + r.map((c) => (i === 0 ? '<th>' : '<td>') + inline(c.trim()) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>').join('') + '</table></div>'; tbl = []; };
       lines.forEach((ln) => {
@@ -6886,6 +6890,18 @@ window.MER_NOTES = {
   PQ['kd-mmt'] = { topic: '評估判讀', name: '肌力測試怎麼做', pool: () => Object.keys(KDMMT()),
     make(id) { const D = KDMMT(), me = D[id]; const reg = (MUQ(id) || {}).region; const oth = shuffle(Object.keys(D).filter((k) => k !== id && (MUQ(k) || {}).region !== reg)).map((k) => D[k].r).filter((x) => x !== me.r);
       return { stem: 'Kendall 測「' + muName(id) + '」：' + (me.pos ? me.pos + ' ' : '') + me.mv + ' 阻力應該壓在哪裡、往哪個方向？', ans: me.r, opts: [...new Set(oth)].slice(0, 3), explain: '阻力要正對這條肌肉拉力線的反方向，逐漸加壓；完整步驟見肌肉頁的「徒手肌力測試怎麼做（Kendall）」。', go: ['kb', 'mu:' + id] }; } };
+  // 怎麼找這條肌肉：用《Trail Guide》／NMT 的分步找法反推是哪一條肌肉（主肌取 LOCATE.mu，細分肌肉取 mx- 頁的「怎麼找」段落；肌肉名稱先遮掉）
+  const MUFIND = () => { if (MUFIND._c) return MUFIND._c; const out = {}; const L = (window.LOCATE || {}).mu || {};
+    Object.entries(L).forEach(([id, arr]) => { const b = (arr || []).find((x) => x && /Trail Guide/.test(x.t || '') && (x.s || []).length >= 2); if (b && MUQ(id)) out[id] = b.s.filter((x) => !/^\*\*確認\*\*|^（出處/.test(x)).slice(0, 2); });
+    try { KB.all().filter((it) => /^mx-/.test(it.id)).forEach((it) => { const id = it.id.slice(3); const m = String(it.body || '').match(/### 怎麼找（[^）]*）\n((?:\d+\. [^\n]+\n?)+)/); if (m && MUQ(id) && !out[id]) out[id] = m[1].trim().split('\n').map((x) => x.replace(/^\d+\. /, '')).slice(0, 2); }); } catch (e) {}
+    return (MUFIND._c = out); };
+  PQ['mu-find'] = { topic: '肌肉', name: '怎麼找這條肌肉', pool: () => Object.keys(MUFIND()),
+    make(id) { const D = MUFIND(); const nm = muName(id); const reg = (MUQ(id) || {}).region;
+      const words = [nm, nm.replace(/（.*?）/g, '')].concat(nm.replace(/（.*?）/g, '').split(/[／、]/)).filter((w) => w && w.length >= 2);
+      let t = D[id].map((x, i) => (i + 1) + '. ' + x).join(' '); words.sort((a, b) => b.length - a.length).forEach((w) => { t = t.split(w).join('〇〇'); }); if (t.length > 160) t = t.slice(0, 158) + '…';
+      const same = shuffle(Object.keys(D).filter((k) => k !== id && (MUQ(k) || {}).region === reg)), oth = shuffle(Object.keys(D).filter((k) => k !== id && (MUQ(k) || {}).region !== reg));
+      const opts = [...new Set(same.slice(0, 2).concat(oth).map(muName))].filter((x) => x !== nm).slice(0, 3);
+      return { stem: '依下面的找法，摸到的是哪一條肌肉？「' + t + '」', ans: nm, opts, explain: '完整的分步找法、怎麼確認摸對，見這條肌肉的頁面。', go: ['kb', MU[id] ? 'mu:' + id : 'mx-' + id] }; } };
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
   const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀', '居家運動'];
