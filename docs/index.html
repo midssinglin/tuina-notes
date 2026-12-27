@@ -6859,6 +6859,15 @@ window.MER_NOTES = {
   PQ['tech-reason'] = { topic: '手法', name: '手法推理與身體力學', pool: () => TECHQ.map((x, i) => String(i)),
     make(id) { const [go, stem, ans, opts, explain] = TECHQ[+id]; return { stem, ans, opts: opts.slice(), explain, go: ['kb', go] }; } };
 
+  // 神經怎麼找：用觸診定位的「位置」或「怎麼摸」描述反推是哪一條神經（LOCATE.nv；文字裡的神經名稱先遮掉）
+  const NVLOC = () => { const L = (window.LOCATE || {}).nv || {}, N = window.NERVE_DATA || {}; return Object.keys(L).filter((k) => N[k] && (L[k] || []).length >= 2 && typeof L[k][0] === 'string'); };
+  PQ['nv-loc'] = { topic: '神經', name: '神經怎麼找', pool: () => NVLOC(),
+    make(id) { const L = window.LOCATE.nv[id], N = window.NERVE_DATA; const nm = N[id].name; const core = nm.replace(/神經.*$|（.*?）/g, '');
+      const pick = Math.random() < 0.6 ? 0 : 1; let t = String(L[pick]).replace(/\*\*[^*]+\*\*：?/g, '').replace(/（出處[^）]*）/g, '');
+      [nm, nm.replace(/（.*?）/g, ''), core.length >= 2 ? core + '神經' : '', core.length >= 2 ? core : ''].filter(Boolean).forEach((w) => { t = t.split(w).join('〇〇'); });
+      if (t.length > 110) t = t.slice(0, 108) + '…';
+      const oth = shuffle(NVLOC().filter((k) => k !== id)).map((k) => N[k].name);
+      return { stem: (pick ? '「怎麼摸」的描述：' : '「位置」的描述：') + '「' + t + '」——這是哪一條神經？', ans: nm, opts: oth.slice(0, 3), explain: '完整的觸診定位與注意事項見這條神經的頁面（位置、怎麼摸、怎麼確認、注意）。', go: ['kb', 'nv:' + id] }; } };
   // 骨盆判讀：只出骨盆／薦椎的模式
   PQ['pelvis'] = { topic: '骨盆判讀', name: '骨盆角度判讀', pool: () => PQ.pat.pool().filter((id) => { const p = window.PATTERNS.find((x) => x.id === id); return (p.region || []).some((r) => r === 'pelvis' || r === 'sacrum'); }), make: (id) => PQ.pat.make(id) };
   const P_TOPICS = ['穴位', '特定穴', '經絡', '肌肉', '骨骼', '神經', '經筋', '軟組織', '手法', '紅旗', '看圖辨識', '評估判讀', '評估案例', '骨盆判讀', '居家運動'];
