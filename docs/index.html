@@ -1205,7 +1205,10 @@ select.inp.hx-hint { border-color: var(--weak, #2f6db3); box-shadow: 0 0 0 2px r
         throw o;
       };
       const s = async (p, o) => ({ text: await run(p, o, false), truncated: false });
-      s.json = async (p, o) => { const t = await run(p, o, true); return JSON.parse(String(t).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); };
+      // 有些模型（例如 Flash-Lite）會在 JSON 字串裡直接放換行或 tab：只把「字串裡」的控制字元轉成跳脫字元再解析
+      const fixJSON = (t) => { let o = '', inS = false, esc = false; for (const ch of t) { if (inS) { if (esc) { esc = false; o += ch; continue; } if (ch === '\\') { esc = true; o += ch; continue; } if (ch === '"') { inS = false; o += ch; continue; } const c = ch.charCodeAt(0); if (c < 0x20) { o += c === 10 ? '\\n' : c === 13 ? '\\r' : c === 9 ? '\\t' : '\\u' + c.toString(16).padStart(4, '0'); continue; } o += ch; } else { if (ch === '"') inS = true; o += ch; } } return o; };
+      const parseJ = (t) => { const x = String(t).replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''); try { return JSON.parse(x); } catch (e) { return JSON.parse(fixJSON(x)); } };
+      s.json = async (p, o) => { const t = await run(p, o, true); try { return parseJ(t); } catch (e) { const t2 = await run(p + '\n\n（上一次輸出的 JSON 格式錯誤：字串裡的換行要寫成 \\n。請只輸出合法 JSON。）', o, true); return parseJ(t2); } };
       s.limits = async () => ({ inputBytes: 1e6, images: { maxCount: 4, maxBytes: 7e6, mediaTypes: ['image/jpeg', 'image/png', 'image/webp'] }, audio: { maxBytes: 15e6 } });
       return s;
     })().catch((e) => { console.warn('AI 模組載入失敗', e); return null; });
